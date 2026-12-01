@@ -188,6 +188,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 }
 .fgroup{display:grid;gap:7px}
 .flabel{font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--muted)}
+.fhint{font-size:calc(12px * var(--fs,1));color:var(--muted);line-height:1.35}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .fc{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:0;border-radius:999px;background:var(--lane);font-size:calc(13px * var(--fs,1));font-weight:500}
 .fc:hover{box-shadow:inset 0 0 0 1.5px var(--aqua)}
@@ -1066,7 +1067,7 @@ const avatar = (m) => h('span', { class: 'av', style: '--ac:' + m.color, title: 
 
 const state = {
   cols: [], cards: [], title: 'SBase', view: 'quadro',
-  q: '', fWho: '', fPrio: '', fLabel: '',
+  q: '', fWho: [], fPrio: [], fLabel: [],
   loaded: { cols: false, cards: false }, error: '',
   db: null, sb: null, rt: null, gate: '', user: null, meId: null, canWrite: true, mode: 'local',
   drag: null, pending: false,
@@ -1178,12 +1179,14 @@ const fold = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300
 function visible(c) {
   const q = fold(state.q.trim());
   if (q && !fold((c.title || '') + ' ' + (c.desc || '') + ' ' + (c.checklist || []).map((i) => i.t).join(' ')).includes(q)) return false;
-  if (state.fPrio && c.priority !== state.fPrio) return false;
-  if (state.fLabel && !labelKeys(c.labels).includes(state.fLabel)) return false;
-  if (state.fWho === 'none') { if (assigneeKeys(c.assignees).length) return false; }
-  else if (state.fWho && !assigneeKeys(c.assignees).includes(state.fWho)) return false;
+  if (!fHit(state.fPrio, [c.priority])) return false;
+  if (!fHit(state.fLabel, labelKeys(c.labels))) return false;
+  const as = assigneeKeys(c.assignees);
+  if (!fHit(state.fWho, as.length ? as : ['none'])) return false;
   return true;
 }
+/* Cada grupo de filtro aceita varias opcoes: o cartao passa se tiver QUALQUER uma delas. Grupos diferentes se somam (E). */
+const fHit = (sel, vals) => !sel.length || vals.some((v) => sel.includes(v));
 
 function cardEl(c, col) {
   const done = isDone(c);
@@ -1311,6 +1314,29 @@ function colEl(col) {
 }
 
 /* ---------- Filtros ---------- */
+/* Os filtros de cada quadro ficam salvos neste aparelho e voltam quando o quadro abre de novo. */
+const FKEYS = ['fWho', 'fPrio', 'fLabel'];
+const FLT_KEY = 'quadro-equipe:filtros:v1';
+function fltAll() { try { const o = JSON.parse(localStorage.getItem(FLT_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function fltSave() {
+  if (!state.fb) return;
+  const all = fltAll(), cur = {};
+  FKEYS.forEach((k) => { if (state[k].length) cur[k] = state[k].slice(); });
+  if (Object.keys(cur).length) all[state.fb] = cur; else delete all[state.fb];
+  try { localStorage.setItem(FLT_KEY, JSON.stringify(all)); } catch (e) { /* sem armazenamento */ }
+}
+function fltLoad(board) {
+  const s = fltAll()[board], src = s && typeof s === 'object' ? s : {};
+  const okv = { fWho: (v) => v === 'none' || !!teamOf(v), fPrio: (v) => v === 'alta' || v === 'media' || v === 'baixa', fLabel: (v) => labelsFor(board).some((l) => l.k === v) };
+  FKEYS.forEach((k) => { state[k] = (Array.isArray(src[k]) ? src[k] : []).filter((v, i, a) => typeof v === 'string' && okv[k](v) && a.indexOf(v) === i); });
+}
+/* Tira dos filtros as etiquetas que nao existem mais no quadro. Devolve true se mudou algo. */
+function fltPrune() {
+  const L = labelsFor(ex.board), keep = state.fLabel.filter((k) => L.some((l) => l.k === k));
+  if (keep.length === state.fLabel.length) return false;
+  state.fLabel = keep;
+  return true;
+}
 const FILTERS = [
   { key: 'fWho', label: 'Responsável', opts: () => [...TEAM.map((m) => ({ v: m.id, n: m.name, lead: avatar(m) })), { v: 'none', n: 'Sem responsável' }] },
   { key: 'fPrio', label: 'Prioridade', opts: () => [{ v: 'alta', n: 'Alta', c: 'var(--bad)' }, { v: 'media', n: 'Média', c: 'var(--warn)' }, { v: 'baixa', n: 'Baixa', c: 'var(--ok)' }] },
@@ -1321,20 +1347,21 @@ function buildFilters() {
     h('span', { class: 'flabel' }, f.label),
     h('div', { class: 'chips' }, f.opts().map((o) => h('button', {
       type: 'button', class: 'fc', 'data-f': f.key, 'data-v': o.v, 'aria-pressed': 'false',
-      onclick: () => { state[f.key] = state[f.key] === o.v ? '' : o.v; syncFilters(); render(); },
+      onclick: () => { state[f.key] = state[f.key].includes(o.v) ? state[f.key].filter((x) => x !== o.v) : [...state[f.key], o.v]; fltSave(); syncFilters(); render(); },
     }, o.lead, o.c && h('i', { class: 'dot', style: '--dc:' + o.c }), o.n)))));
+  const hint = h('span', { class: 'fhint' }, 'Dá pra marcar mais de uma opção em cada grupo. Os filtros ficam salvos em cada quadro.');
   const clear = h('button', {
     type: 'button', id: 'fClear', class: 'link', hidden: true,
-    onclick: () => { state.fWho = state.fPrio = state.fLabel = ''; syncFilters(); render(); },
+    onclick: () => { FKEYS.forEach((k) => { state[k] = []; }); fltSave(); syncFilters(); render(); },
   }, 'Limpar filtros');
   const who = !calMe() && h('button', { type: 'button', class: 'link', onclick: () => openMg(pickMeMg) }, teamOf(ex.me) ? 'Eu sou ' + teamOf(ex.me).name + ' · trocar' : 'Quem sou eu?');
-  $('#fPop').replaceChildren(...groups, clear, ...(who ? [who] : []));
+  $('#fPop').replaceChildren(...groups, hint, clear, ...(who ? [who] : []));
 }
 function syncFilters() {
-  document.querySelectorAll('#fPop .fc').forEach((b) => b.setAttribute('aria-pressed', state[b.dataset.f] === b.dataset.v ? 'true' : 'false'));
+  document.querySelectorAll('#fPop .fc').forEach((b) => b.setAttribute('aria-pressed', state[b.dataset.f].includes(b.dataset.v) ? 'true' : 'false'));
   const me = whoAmI();
-  $('#meBtn').setAttribute('aria-pressed', me && state.fWho === me ? 'true' : 'false');
-  const n = FILTERS.filter((f) => state[f.key]).length;
+  $('#meBtn').setAttribute('aria-pressed', me && state.fWho.length === 1 && state.fWho[0] === me ? 'true' : 'false');
+  const n = FILTERS.filter((f) => state[f.key].length).length;
   const bd = $('#fCount');
   bd.textContent = n;
   bd.hidden = !n;
@@ -1857,8 +1884,8 @@ function render() {
   if (state.renaming && document.querySelector('input.col-name, #boards .bi .field')) return;
   renderAlertBadge();
   ensureBoards();
-  if (state.fLabel && !labelsFor(ex.board).some((l) => l.k === state.fLabel)) state.fLabel = '';
-  if (state.fb !== ex.board) { state.fb = ex.board; buildFilters(); syncFilters(); }
+  if (state.fb !== ex.board) { state.fb = ex.board; fltLoad(ex.board); buildFilters(); syncFilters(); }
+  fltPrune();
   renderChrome();
   renderBoards();
   calRenderFloat();
@@ -2458,7 +2485,7 @@ function openMg(build) {
 function closeMg() {
   $('#mgScrim').hidden = true;
   if ($('#scrim').hidden) document.body.classList.remove('modal-open'); else renderLabelPick();
-  if (!labelsFor(ex.board).some((l) => l.k === state.fLabel)) state.fLabel = '';
+  if (fltPrune()) fltSave();
   buildFilters(); syncFilters(); render();
 }
 const mgHead = (t) => h('div', { class: 'sh-top' }, h('span', { class: 'sh-head' }, t), h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Fechar', onclick: closeMg }, ico('x')));
@@ -3838,13 +3865,13 @@ function labelsMg(s) {
 /* ----- Meus cartões ----- */
 function pickMeMg(s) {
   fill(s, mgHead('Quem é você?'), h('p', { class: 'empty' }, 'Escolha seu nome para ver só os cartões que são seus.'),
-    TEAM.map((m) => h('button', { type: 'button', class: 'rowitem', onclick: () => { ex.me = m.id; exSave(); state.fWho = m.id; closeMg(); } }, avatar(m), h('span', { class: 'grow' }, m.full))));
+    TEAM.map((m) => h('button', { type: 'button', class: 'rowitem', onclick: () => { ex.me = m.id; exSave(); state.fWho = [m.id]; fltSave(); closeMg(); } }, avatar(m), h('span', { class: 'grow' }, m.full))));
 }
 function toggleMine() {
   const me = whoAmI();
   if (!me) { openMg(pickMeMg); return; }
-  state.fWho = state.fWho === me ? '' : me;
-  syncFilters(); render();
+  state.fWho = state.fWho.length === 1 && state.fWho[0] === me ? [] : [me];
+  fltSave(); syncFilters(); render();
 }
 
 /* ----- Repetição ----- */
