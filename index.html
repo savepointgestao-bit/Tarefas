@@ -294,6 +294,7 @@ button.mt:hover span,button.mt:hover{text-decoration:underline}
 .actd{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}
 .actr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start;padding:7px 0}
 .actr p{margin:0;font-size:14px;overflow-wrap:anywhere}.actr small{color:var(--muted)}
+#actBtn{position:relative}.actr.new{box-shadow:inset 3px 0 0 var(--aqua);padding-left:8px;border-radius:2px}
 .actr .lk{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
 .depst{flex:none;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--warn-soft);color:var(--warn)}
 .depst.ok{background:var(--ok-soft);color:var(--ok)}
@@ -938,7 +939,7 @@ button.cal-day:hover{background:var(--hover)}
       <button type="button" id="alertBtn" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-label="Avisos de prazo" title="Avisos de prazo"><svg class="ico"><use href="#i-bell"/></svg><b id="alertCount" class="badge" hidden>0</b></button>
       <div id="alertPop" class="pop" hidden></div>
     </div>
-    <button type="button" id="actBtn" class="icon-btn" aria-label="Movimentações" title="Movimentações da equipe"><svg class="ico"><use href="#i-clock"/></svg></button>
+    <button type="button" id="actBtn" class="icon-btn" aria-label="Movimentações" title="Movimentações da equipe"><svg class="ico"><use href="#i-clock"/></svg><b id="actCount" class="badge" hidden>0</b></button>
     <button type="button" id="calBtn" class="btn" aria-pressed="false" aria-label="Calendário"><svg class="ico"><use href="#i-cal"/></svg><span class="lbl">Calendário</span></button>
     <button type="button" id="setBtn" class="icon-btn" aria-label="Configurações" title="Configurações"><svg class="ico"><use href="#i-sliders"/></svg></button>
     <button type="button" id="logout" class="icon-btn" hidden aria-label="Sair" title="Sair"><svg class="ico"><use href="#i-logout"/></svg></button>
@@ -1204,12 +1205,51 @@ function logDiff(o, n) {
   const ao = assigneeKeys(o.assignees), an = assigneeKeys(n.assignees);
   an.filter((x) => !ao.includes(x)).forEach((x) => add('as', x));
   ao.filter((x) => !an.includes(x)).forEach((x) => add('un', x));
+  if ((o.desc || '') !== (n.desc || '')) add('ds');
+  const bo = boardOfCard(o), bn = boardOfCard(n), lnm = (k, b) => ((labelsFor(b).find((l) => l.k === k)) || {}).n || k;
+  const lo = labelKeys(o.labels, bo), ln = labelKeys(n.labels, bn);
+  ln.filter((x) => !lo.includes(x)).forEach((x) => add('la', lnm(x, bn)));
+  lo.filter((x) => !ln.includes(x)).forEach((x) => add('lr', lnm(x, bo)));
+  const co = arrOf(o.checklist), cn = arrOf(n.checklist), ck = [];
+  cn.forEach((i) => { const q = co.find((x) => x.id === i.id); if (!q) ck.push(['ka', i.t]); else if (!!q.d !== !!i.d) ck.push([i.d ? 'kd' : 'ku', i.t]); });
+  co.filter((i) => !cn.some((x) => x.id === i.id)).forEach((i) => ck.push(['kr', i.t]));
+  ck.slice(0, 6).forEach(([k, t]) => add(k, String(t == null ? '' : t).slice(0, 60)));
+  const so = arrOf(o.att), sn = arrOf(n.att);
+  sn.filter((x) => !so.some((y) => y.id === x.id)).forEach((x) => add('ad', String(x.name || '').slice(0, 60)));
+  so.filter((x) => !sn.some((y) => y.id === x.id)).forEach((x) => add('ax', String(x.name || '').slice(0, 60)));
+  const dt = (id) => { const c = state.cards.find((x) => x.id === id); return c ? c.title : ''; };
+  const dO = arrOf(o.deps), dN = arrOf(n.deps);
+  dN.filter((x) => !dO.includes(x) && dt(x)).forEach((x) => add('da', dt(x).slice(0, 60)));
+  dO.filter((x) => !dN.includes(x) && dt(x)).forEach((x) => add('dx', dt(x).slice(0, 60)));
+  if ((o.recur || '') !== (n.recur || '')) add('rc', null, n.recur || '');
+  const mo = arrOf(o.com), mn = arrOf(n.com);
+  mo.filter((x) => !mn.some((y) => y.id === x.id)).forEach(() => add('cx'));
+  mn.filter((x) => { const y = mo.find((z) => z.id === x.id); return y && y.t !== x.t; }).forEach(() => add('ce'));
   return ev;
 }
 function put(kind, obj) {
   const list = state[kind];
   const i = list.findIndex((x) => x.id === obj.id);
-  if (kind === 'cards') { const old = i < 0 ? null : list[i], ev = logDiff(old, obj); if (ev.length || (old && old.log && !obj.log)) obj = { ...obj, log: [...((old && old.log) || obj.log || []), ...ev].slice(-40) }; }
+  if (kind === 'cards') {
+    const old = i < 0 ? null : list[i], ev = logDiff(old, obj);
+    if (ev.length || (old && old.log && !obj.log)) {
+      const lg = [...((old && old.log) || obj.log || [])];
+      ev.forEach((e) => {
+        let j = -1;
+        if (e.k === 'ds' || e.k === 'ti') for (let q = lg.length - 1; q >= 0; q--) if (lg[q].k === e.k) { j = q; break; }
+        const l = j >= 0 ? lg[j] : null; /* mesma pessoa mexendo de novo em menos de 10 min: um registro só */
+        if (l && (l.who || '') === (e.who || '') && e.at - l.at < 600000) lg[j] = { ...l, at: e.at, ...(e.k === 'ti' ? { b: e.b } : {}) }; else lg.push(e);
+      });
+      obj = { ...obj, log: lg.slice(-40) };
+    }
+  } else if (kind === 'cols') {
+    const old = i < 0 ? null : list[i];
+    if (!old) actLog('cnew', { t: obj.title, bd: bid(obj) });
+    else {
+      if (old.title !== obj.title) actLog('cren', { a: old.title, b: obj.title, bd: bid(obj) });
+      if (bid(old) !== bid(obj)) actLog('cmv', { t: obj.title, a: boardName(bid(old)), b: boardName(bid(obj)), bd: bid(obj) });
+    }
+  }
   if (i < 0) list.push(obj); else list[i] = obj;
   if (state.mode === 'db') {
     const { id, ...body } = obj;
@@ -1221,7 +1261,11 @@ function put(kind, obj) {
   } else lsSave();
 }
 function del(kind, id) {
-  if (kind === 'cards') attCleanup(state.cards.find((x) => x.id === id));
+  if (kind === 'cards') {
+    const c = state.cards.find((x) => x.id === id);
+    attCleanup(c);
+    if (c) actLog('del', { t: c.title, a: colName(c.col), bd: boardOfCard(c) });
+  }
   state[kind] = state[kind].filter((x) => x.id !== id);
   if (state.mode === 'db') {
     const p = pathOf(kind, id);
@@ -1354,7 +1398,10 @@ function colMenu(col, head, nameBtn) {
       delBtn.textContent = nAll ? 'Confirmar: excluir coluna e ' + nAll + (nAll === 1 ? ' cartão' : ' cartões') : 'Confirmar exclusão';
       return;
     }
-    state.cards.filter((c) => c.col === col.id).forEach((c) => del('cards', c.id));
+    const nIn = state.cards.filter((c) => c.col === col.id).length;
+    actLog('cdel', { t: col.title, a: nIn ? String(nIn) : '', bd: bid(col) });
+    actMute++;
+    try { state.cards.filter((c) => c.col === col.id).forEach((c) => del('cards', c.id)); } finally { actMute--; }
     del('cols', col.id);
     closeMenus();
     render();
@@ -1980,6 +2027,7 @@ function render() {
   if (state.drag || cdrag) { state.pending = true; return; }
   if (state.renaming && document.querySelector('input.col-name, #boards .bi .field')) return;
   renderAlertBadge();
+  renderActBadge();
   if (state.openId && !$('#scrim').hidden && !state.mComEdit) renderCom(true);
   ensureBoards();
   if (state.fb !== ex.board) { state.fb = ex.board; fltLoad(ex.board); buildFilters(); syncFilters(); }
@@ -2044,7 +2092,8 @@ function setView(v) {
 }
 
 function seedColumns() {
-  defaultCols().forEach((c) => put('cols', c));
+  actMute++;
+  try { defaultCols().forEach((c) => put('cols', c)); } finally { actMute--; }
   render();
 }
 function newColumn() {
@@ -2447,21 +2496,22 @@ const HOME_DEF = [{ k: 'calendario', on: true }, { k: 'urgentes', on: true }, { 
 const WN = { calendario: 'Calendário', urgentes: 'Tarefas urgentes', objetivos: 'Objetivos', resumo: 'Resumo do quadro', atividade: 'Movimentações', semana: 'Próximos 7 dias', valores: 'Missão e valores', financas: 'Finanças do mês' };
 const SW = ['#D2412F', '#E07B2E', '#B57400', '#1E8A55', '#12806F', '#2175C3', '#4C6FD1', '#7C4DC4', '#C93F82', '#5E6B73'];
 const FIN_CATS_DEF = [{ k: 'vendas', n: 'Vendas', c: '#1E8A55' }, { k: 'servicos', n: 'Serviços', c: '#12806F' }, { k: 'assinaturas', n: 'Assinaturas', c: '#3FA37F' }, { k: 'salarios', n: 'Salários', c: '#2175C3' }, { k: 'prolabore', n: 'Pró-labore', c: '#4C6FD1' }, { k: 'aluguel', n: 'Aluguel', c: '#7C4DC4' }, { k: 'impostos', n: 'Impostos', c: '#D2412F' }, { k: 'contador', n: 'Contador', c: '#C93F82' }, { k: 'marketing', n: 'Marketing', c: '#E07B2E' }, { k: 'ferramentas', n: 'Ferramentas', c: '#B57400' }, { k: 'hospedagem', n: 'Hospedagem e servidores', c: '#12806F' }, { k: 'tarifas', n: 'Taxas e tarifas', c: '#8A5A44' }, { k: 'equipamentos', n: 'Equipamentos', c: '#5E6B73' }, { k: 'treinamento', n: 'Treinamento', c: '#2175C3' }, { k: 'viagens', n: 'Viagens', c: '#C98A1E' }, { k: 'reembolsos', n: 'Reembolsos', c: '#7C4DC4' }, { k: 'outros', n: 'Outros', c: '#5E6B73' }];
-const ex = { fin: { items: [], cats: FIN_CATS_DEF.map((c) => ({ ...c })), rules: [], reserve: { goal: 0, moves: [] }, accounts: [{ id: 'principal', n: 'Conta principal', init: 0 }], transfers: [], sectors: [{ k: 'juridico', n: 'Jurídico' }, { k: 'marketing', n: 'Marketing' }, { k: 'tecnologia', n: 'Tecnologia' }, { k: 'financeiro', n: 'Financeiro' }, { k: 'comercial', n: 'Comercial' }, { k: 'geral', n: 'Geral' }], budget: {}, goal: 0, tax: { on: false, label: 'Simples Nacional', mode: 'percent', rate: 0, fixed: 0, day: 20 } }, alert: { days: 1, browser: false, last: '' }, me: '', tpl: { cards: [], lists: [] }, fm: null, ff: 'all', fsub: 'resumo', fq: '', fcat: '', fsec: '', facc: '', rmode: 'mes', rpaid: false, fh: 6, boards: [{ id: 'principal', name: 'Principal' }], board: 'principal', company: { mission: '', vision: '', values: [], goals: [], notes: [] }, home: HOME_DEF.map((w) => ({ ...w })), ym: null, edit: false };
+const ex = { acts: [], fin: { items: [], cats: FIN_CATS_DEF.map((c) => ({ ...c })), rules: [], reserve: { goal: 0, moves: [] }, accounts: [{ id: 'principal', n: 'Conta principal', init: 0 }], transfers: [], sectors: [{ k: 'juridico', n: 'Jurídico' }, { k: 'marketing', n: 'Marketing' }, { k: 'tecnologia', n: 'Tecnologia' }, { k: 'financeiro', n: 'Financeiro' }, { k: 'comercial', n: 'Comercial' }, { k: 'geral', n: 'Geral' }], budget: {}, goal: 0, tax: { on: false, label: 'Simples Nacional', mode: 'percent', rate: 0, fixed: 0, day: 20 } }, alert: { days: 1, browser: false, last: '' }, me: '', tpl: { cards: [], lists: [] }, fm: null, ff: 'all', fsub: 'resumo', fq: '', fcat: '', fsec: '', facc: '', rmode: 'mes', rpaid: false, fh: 6, boards: [{ id: 'principal', name: 'Principal' }], board: 'principal', company: { mission: '', vision: '', values: [], goals: [], notes: [] }, home: HOME_DEF.map((w) => ({ ...w })), ym: null, edit: false };
 /* Dados compartilhados com a equipe: etiquetas, quadros, missão, visão, valores, objetivos, notas e Finanças.
    Com login, ficam no servidor, uma chave por vez. Sem login, só neste aparelho.
    O desenho da tela inicial, o quadro aberto, os modelos, "quem sou eu" e os avisos de prazo são escolha de cada pessoa e ficam sempre neste aparelho. */
-const EX_SHARED = ['labels', 'boards', 'mission', 'vision', 'values', 'goals', 'notes', 'fincfg', 'finitems', 'finext'];
+const EX_SHARED = ['acts', 'labels', 'boards', 'mission', 'vision', 'values', 'goals', 'notes', 'fincfg', 'finitems', 'finext'];
 const EX_TAX_DEF = () => ({ on: false, label: 'Simples Nacional', mode: 'percent', rate: 0, fixed: 0, day: 20 });
 const EX_SECTORS_DEF = () => [{ k: 'juridico', n: 'Jurídico' }, { k: 'marketing', n: 'Marketing' }, { k: 'tecnologia', n: 'Tecnologia' }, { k: 'financeiro', n: 'Financeiro' }, { k: 'comercial', n: 'Comercial' }, { k: 'geral', n: 'Geral' }];
-const EX_DEF = () => ({ labels: LABELS_DEF, boards: [{ id: 'principal', name: 'Principal' }], mission: '', vision: '', values: [], goals: [], notes: [], fincfg: { cats: FIN_CATS_DEF.map((c) => ({ ...c })), rules: [], reserve: { goal: 0, moves: [] } }, finitems: [], finext: { accounts: [{ id: 'principal', n: 'Conta principal', init: 0 }], transfers: [], sectors: EX_SECTORS_DEF(), budget: {}, goal: 0, tax: EX_TAX_DEF() } });
-const exGet = (k) => (k === 'labels' ? LABELS
+const EX_DEF = () => ({ acts: [], labels: LABELS_DEF, boards: [{ id: 'principal', name: 'Principal' }], mission: '', vision: '', values: [], goals: [], notes: [], fincfg: { cats: FIN_CATS_DEF.map((c) => ({ ...c })), rules: [], reserve: { goal: 0, moves: [] } }, finitems: [], finext: { accounts: [{ id: 'principal', n: 'Conta principal', init: 0 }], transfers: [], sectors: EX_SECTORS_DEF(), budget: {}, goal: 0, tax: EX_TAX_DEF() } });
+const exGet = (k) => (k === 'acts' ? ex.acts : k === 'labels' ? LABELS
   : k === 'boards' ? ex.boards.filter((b) => !b.tmp).map((b) => { const o = { id: b.id, name: b.name }; if (b.color) o.color = b.color; if (b.own) { o.own = true; o.labels = Array.isArray(b.labels) ? b.labels : []; } return o; })
   : k === 'fincfg' ? { cats: ex.fin.cats, rules: ex.fin.rules, reserve: ex.fin.reserve }
   : k === 'finitems' ? ex.fin.items
   : k === 'finext' ? { accounts: ex.fin.accounts, transfers: ex.fin.transfers, sectors: ex.fin.sectors, budget: ex.fin.budget, goal: ex.fin.goal, tax: ex.fin.tax } : ex.company[k]);
 const exPut = (k, v) => {
-  if (k === 'labels') LABELS = v;
+  if (k === 'acts') ex.acts = v;
+  else if (k === 'labels') LABELS = v;
   else if (k === 'boards') ex.boards = v;
   else if (k === 'fincfg') { ex.fin.cats = v.cats; ex.fin.rules = v.rules; ex.fin.reserve = v.reserve; }
   else if (k === 'finitems') ex.fin.items = v;
@@ -2492,6 +2542,7 @@ const exList = (v, n) => { const a = exRows(v, n); return a && a.filter((x) => !
 const exLabs = (a) => a.filter((l) => typeof l.k === 'string' && l.k && typeof l.c === 'string' && EX_COLOR.test(l.c)).map((l) => ({ k: l.k.slice(0, 40), n: exTxt(l.n, 20) || 'ETIQUETA', c: l.c }));
 /* Confere o formato de um dado vindo do servidor. undefined = inválido, é ignorado. */
 function exClean(k, v) {
+  if (k === 'acts') return actClean(v);
   if (k === 'mission' || k === 'vision') return typeof v === 'string' ? exTxt(v, 800) : undefined;
   if (k === 'fincfg') {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
@@ -2529,6 +2580,59 @@ function exClean(k, v) {
   if (k === 'notes') return a.map((x) => ({ id: exTxt(x.id, 40) || uid(), title: exTxt(x.title, 100), text: exTxt(x.text, 800) }));
   return undefined;
 }
+/* ----- Diário de alterações: o que não mora dentro de um cartão (cartão excluído, listas e quadros) ----- */
+const ACT_KINDS = ['del', 'cnew', 'cren', 'cdel', 'cmv', 'bnew', 'bren', 'bdel'];
+const ACT_MAX = 300;
+let actMute = 0;
+function actOne(e) {
+  if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !e.id || !Number.isFinite(+e.at) || !ACT_KINDS.includes(e.k)) return null;
+  const o = { id: e.id.slice(0, 24), at: +e.at, k: e.k };
+  if (typeof e.who === 'string' && teamOf(e.who)) o.who = e.who;
+  ['t', 'a', 'b'].forEach((f) => { if (e[f] != null && e[f] !== '') o[f] = String(e[f]).slice(0, 80); });
+  if (typeof e.bd === 'string' && e.bd) o.bd = e.bd.slice(0, 24);
+  return o;
+}
+const actMerge = (a, b) => {
+  const m = new Map();
+  [...(a || []), ...(b || [])].map(actOne).filter(Boolean).forEach((e) => { if (!m.has(e.id)) m.set(e.id, e); });
+  return [...m.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1)).slice(-ACT_MAX);
+};
+function actClean(v) { return Array.isArray(v) ? actMerge(v, []) : undefined; }
+function actLog(k, props) {
+  if (actMute) return;
+  const e = { id: uid(), at: Date.now(), k };
+  const who = whoAmI(); if (who) e.who = who;
+  Object.keys(props || {}).forEach((f) => { if (props[f] != null && props[f] !== '') e[f] = props[f]; });
+  ex.acts = actMerge(ex.acts, [e]);
+  exSave();
+}
+const boardName = (id) => (boardObj(id) || {}).name || '';
+/* Quadros: o que mudou desde a última gravação (criado e renomeado; o excluído é registrado em delBoard). */
+let actBoards = null;
+function actBase() { actBoards = ex.boards.filter((b) => !b.tmp).map((b) => ({ id: b.id, name: b.name })); }
+function actBoardsDiff() {
+  const prev = actBoards;
+  actBase();
+  if (!prev) return;
+  actBoards.forEach((b) => {
+    const o = prev.find((x) => x.id === b.id);
+    if (!o) actLog('bnew', { t: b.name, bd: b.id });
+    else if (o.name !== b.name) actLog('bren', { a: o.name, b: b.name, bd: b.id });
+  });
+}
+async function sbSaveActs() {
+  const lerRemoto = async () => { const r = await state.sb.from('quadro').select('data').eq('id', 2).maybeSingle(); return !r.error && r.data && r.data.data ? actClean(r.data.data.acts) : null; };
+  for (let i = 0; i < 3; i++) {
+    const rem = await lerRemoto();
+    if (rem) ex.acts = actMerge(ex.acts, rem);
+    exSnap.acts = JSON.stringify(ex.acts);
+    await sbSaveExtra('acts', ex.acts);
+    /* Conferência: se outra pessoa gravou no mesmo instante e passou por cima, junta e grava de novo. */
+    const back = (await lerRemoto()) || [];
+    if (ex.acts.every((e) => back.some((b) => b.id === e.id))) return;
+  }
+}
+
 function exLoad() {
   try {
     const s = JSON.parse(localStorage.getItem(EX_KEY));
@@ -2548,13 +2652,15 @@ function exLoad() {
       if (f.tax && typeof f.tax === 'object') Object.assign(ex.fin.tax, f.tax);
     }
     if (s.me && typeof s.me === 'string') ex.me = s.me;
+    if (Array.isArray(s.acts)) ex.acts = actClean(s.acts) || [];
     if (s.tpl && typeof s.tpl === 'object') { if (Array.isArray(s.tpl.cards)) ex.tpl.cards = s.tpl.cards; if (Array.isArray(s.tpl.lists)) ex.tpl.lists = s.tpl.lists; }
     if (s.alert) Object.assign(ex.alert, s.alert);
     if (Array.isArray(s.home)) ex.home = HOME_DEF.map((d) => ({ k: d.k, on: (s.home.find((w) => w.k === d.k) || d).on }));
   } catch (e) { /* sem armazenamento */ }
 }
 function exSave(localOnly) {
-  try { localStorage.setItem(EX_KEY, JSON.stringify({ labels: LABELS, company: ex.company, home: ex.home, boards: ex.boards, board: ex.board, fin: ex.fin, alert: ex.alert, me: ex.me, tpl: ex.tpl })); } catch (e) { /* sem armazenamento */ }
+  if (!localOnly) actBoardsDiff();
+  try { localStorage.setItem(EX_KEY, JSON.stringify({ acts: ex.acts, labels: LABELS, company: ex.company, home: ex.home, boards: ex.boards, board: ex.board, fin: ex.fin, alert: ex.alert, me: ex.me, tpl: ex.tpl })); } catch (e) { /* sem armazenamento */ }
   try { renderAlertBadge(); } catch (e) { /* tela ainda não montada */ }
   if (localOnly || !exSynced || state.mode !== 'sb' || !state.sb) return;
   EX_SHARED.forEach((k) => {
@@ -2562,9 +2668,9 @@ function exSave(localOnly) {
     if (j === exSnap[k]) return;
     exSnap[k] = j;
     exBusy++;
-    enqueue('extra/' + k, () => sbSaveExtra(k, v)
+    enqueue('extra/' + k, () => (k === 'acts' ? sbSaveActs() : sbSaveExtra(k, v))
       .catch((e) => { exSnap[k] = null; throw e; })
-      .finally(() => { exBusy--; if (!exBusy) sbSoon('quadro'); }));
+      .finally(() => { exBusy--; if (!exBusy && k !== 'acts') sbSoon('quadro'); }));
   });
 }
 /* Traz do servidor o que a equipe guardou. Espera quando há gravação em andamento ou alguém digitando,
@@ -2576,9 +2682,15 @@ function exApplyRemote(d) {
   const def = EX_DEF();
   EX_SHARED.forEach((k) => {
     const v = data[k] === undefined ? undefined : exClean(k, data[k]);
+    if (k === 'acts') { /* o diário junta o do servidor com o que ainda não subiu daqui */
+      exSnap.acts = JSON.stringify(v !== undefined ? v : def.acts);
+      if (v !== undefined) ex.acts = actMerge(ex.acts, v);
+      return;
+    }
     if (v !== undefined) { exPut(k, v); exSnap[k] = JSON.stringify(exGet(k)); }
     else exSnap[k] = JSON.stringify(def[k]);
   });
+  actBase(); /* o que veio do servidor não vira registro novo */
   exSynced = true;
   finRun(); /* gera as recorrências do mês com as regras que vieram do servidor */
   exSave(); /* primeira vez: sobe o que só existia neste aparelho */
@@ -2615,13 +2727,18 @@ function switchBoard(id) { ex.board = id; exSave(); closeMenus(); render(); }
 function newBoard() {
   const b = { id: uid(), name: 'Novo quadro' };
   ex.boards.push(b); ex.board = b.id; exSave();
-  defaultCols().forEach((c) => put('cols', c));
+  actMute++;
+  try { defaultCols().forEach((c) => put('cols', c)); } finally { actMute--; }
 }
 let boardDrag = null;
 function delBoard(id) {
-  const ids = colsOf(id).map((k) => k.id);
-  state.cards.filter((c) => ids.includes(c.col)).forEach((c) => del('cards', c.id));
-  colsOf(id).forEach((k) => del('cols', k.id));
+  const ids = colsOf(id).map((k) => k.id), nC = state.cards.filter((c) => ids.includes(c.col)).length;
+  actLog('bdel', { t: boardName(id), a: nC ? String(nC) : '' });
+  actMute++;
+  try {
+    state.cards.filter((c) => ids.includes(c.col)).forEach((c) => del('cards', c.id));
+    colsOf(id).forEach((k) => del('cols', k.id));
+  } finally { actMute--; }
   ex.boards = ex.boards.filter((b) => b.id !== id);
   if (ex.board === id) ex.board = ex.boards[0].id;
   exSave();
@@ -2763,9 +2880,7 @@ const WBODY = {
   resumo: () => { const all = liveCards().length, open = openCardsList(), late = open.filter((c) => c.due && c.due < todayStr()).length, pct = all ? Math.round((all - open.length) / all * 100) : 0;
     return [h('div', { class: 'tiles' }, h('span', { class: 'tile' }, h('b', null, open.length), 'abertas'), h('span', { class: 'tile' + (late ? ' late' : '') }, h('b', null, late), 'atrasadas'), h('span', { class: 'tile' }, h('b', null, all - open.length), 'concluídas'), h('span', { class: 'tile' }, h('b', null, pct + '%'), 'do quadro')), h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' }))]; },
   atividade: () => { const ev = activityEvents('').slice(0, 7), many = ex.boards.length > 1;
-    return ev.length ? [h('div', { class: 'list' }, ev.map((e) => h('div', { class: 'actr' }, whoAv(e.who), h('div', null,
-        h('p', null, h('b', null, whoName(e.who)), ' ' + actText(e, e.card) + ' em ', h('button', { type: 'button', class: 'lk', onclick: () => goCard(e.card) }, e.card.title)),
-        h('small', null, whenTxt(e.at) + (many ? ' · ' + ((boardObj(boardOfCard(e.card)) || {}).name || '') : '')))))),
+    return ev.length ? [h('div', { class: 'list' }, ev.map((e) => actRow(e, many, false, false))),
       h('button', { type: 'button', class: 'link', style: 'justify-self:start', onclick: () => openMg(activityMg) }, 'Ver tudo')]
       : [h('p', { class: 'empty' }, 'Nada ainda. Criar, mover ou comentar cartões aparece aqui.')]; },
   financas: () => { finRun(); const t = finTotals(finMonthItems(new Date().getFullYear(), new Date().getMonth())), rb = reserveBal();
@@ -4283,7 +4398,7 @@ function renderCom(keepBox) {
 function actText(e, c) {
   const col = (x) => '“' + x + '”', dd = (x) => x ? x.split('-').reverse().slice(0, 2).join('/') : 'sem prazo';
   switch (e.k) {
-    case 'new': return 'criou o cartão' + (e.a ? ' em ' + col(e.a) : '');
+    case 'new': return 'criou o cartão' + (e.a ? ' na lista ' + col(e.a) : '');
     case 'mv': return 'moveu de ' + col(e.a) + ' para ' + col(e.b);
     case 'dn': return 'concluiu o cartão';
     case 'rp': return 'reabriu o cartão';
@@ -4295,6 +4410,28 @@ function actText(e, c) {
     case 'as': return 'atribuiu a ' + whoName(e.a);
     case 'un': return 'tirou ' + whoName(e.a) + ' do cartão';
     case 'cm': return 'comentou: ' + (e.a.length > 90 ? e.a.slice(0, 90) + '…' : e.a);
+    case 'ds': return 'editou a descrição';
+    case 'la': return 'colocou a etiqueta ' + col(e.a);
+    case 'lr': return 'tirou a etiqueta ' + col(e.a);
+    case 'ka': return 'adicionou ao checklist ' + col(e.a);
+    case 'kr': return 'removeu do checklist ' + col(e.a);
+    case 'kd': return 'marcou no checklist ' + col(e.a);
+    case 'ku': return 'desmarcou no checklist ' + col(e.a);
+    case 'ad': return 'anexou ' + col(e.a);
+    case 'ax': return 'removeu o anexo ' + col(e.a);
+    case 'da': return 'vinculou o cartão ' + col(e.a);
+    case 'dx': return 'desvinculou o cartão ' + col(e.a);
+    case 'rc': return e.b ? 'mudou a repetição para ' + recurName(e.b).toLowerCase() : 'tirou a repetição';
+    case 'cx': return 'excluiu um comentário';
+    case 'ce': return 'editou um comentário';
+    case 'del': return 'excluiu o cartão ' + col(e.t) + (e.a ? ' da lista ' + col(e.a) : '');
+    case 'cnew': return 'criou a lista ' + col(e.t);
+    case 'cren': return 'renomeou a lista ' + col(e.a) + ' para ' + col(e.b);
+    case 'cdel': return 'excluiu a lista ' + col(e.t) + (e.a ? ' e ' + e.a + (e.a === '1' ? ' cartão' : ' cartões') : '');
+    case 'cmv': return 'moveu a lista ' + col(e.t) + ' de ' + col(e.a) + ' para ' + col(e.b);
+    case 'bnew': return 'criou o quadro ' + col(e.t);
+    case 'bren': return 'renomeou o quadro ' + col(e.a) + ' para ' + col(e.b);
+    case 'bdel': return 'excluiu o quadro ' + col(e.t) + (e.a ? ' e ' + e.a + (e.a === '1' ? ' cartão' : ' cartões') : '');
     default: return 'alterou o cartão';
   }
 }
@@ -4305,22 +4442,46 @@ function activityEvents(boardId) {
     log.forEach((e) => ev.push({ ...e, card: c }));
     (c.com || []).forEach((k) => ev.push({ at: k.at, k: 'cm', who: k.who, a: k.t, card: c }));
   });
+  ex.acts.filter((e) => !boardId || e.bd === boardId).forEach((e) => ev.push({ ...e }));
   return ev.sort((a, b) => b.at - a.at);
+}
+/* Uma linha da lista de movimentações (usada na janela e na tela inicial). */
+function actRow(e, many, closeFirst, fresh) {
+  const bd = e.card ? boardOfCard(e.card) : e.bd, b = many && bd ? boardObj(bd) : null;
+  const p = h('p', null, h('b', null, whoName(e.who)), ' ' + actText(e, e.card));
+  if (e.card) p.append(' em ', h('button', { type: 'button', class: 'lk', onclick: () => { if (closeFirst) closeMg(); goCard(e.card); } }, e.card.title));
+  return h('div', { class: 'actr' + (fresh ? ' new' : '') }, whoAv(e.who), h('div', null, p, h('small', { title: whenFull(e.at) }, whenTxt(e.at) + (b ? ' · ' + b.name : ''))));
+}
+/* Aviso no relógio: quantas coisas outras pessoas fizeram desde a última vez que este aparelho abriu as movimentações. */
+const ACT_SEEN = 'quadro-equipe:mov-visto';
+let actSeenMem = 0;
+const actSeen = () => { try { return Math.max(+localStorage.getItem(ACT_SEEN) || 0, actSeenMem); } catch (e) { return actSeenMem; } };
+function actMarkSeen() { actSeenMem = Date.now(); try { localStorage.setItem(ACT_SEEN, String(actSeenMem)); } catch (e) { /* sem armazenamento */ } renderActBadge(); }
+function actFresh(e, seen, me) { return e.at > seen && (!me || e.who !== me); }
+function renderActBadge() {
+  const b = $('#actCount');
+  if (!b || !(state.loaded.cols && state.loaded.cards)) return;
+  const seen = actSeen();
+  if (!seen) { actMarkSeen(); return; } /* primeira vez neste aparelho: o que já existe não conta como novidade */
+  const me = whoAmI(), n = activityEvents('').filter((e) => actFresh(e, seen, me)).length;
+  b.hidden = !n;
+  b.textContent = n > 99 ? '99+' : n;
+  const btn = $('#actBtn');
+  btn.title = n ? 'Movimentações da equipe: ' + n + (n === 1 ? ' novidade' : ' novidades') : 'Movimentações da equipe';
 }
 const actDay = (ms) => { const d = new Date(ms), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1); return d.toDateString() === t.toDateString() ? 'Hoje' : d.toDateString() === y.toDateString() ? 'Ontem' : pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); };
 function goCard(c) { const b = boardObj(boardOfCard(c)); if (b && b.id !== ex.board) { ex.board = b.id; exSave(); } if (state.view !== 'quadro') setView('quadro'); render(); openCard(c.id); }
 function activityMg(s) {
   let limit = 60, fb = '';
+  const seen = actSeen(), meId = whoAmI();
+  actMarkSeen();
   const draw = () => {
     const ev = activityEvents(fb), shown = ev.slice(0, limit), many = ex.boards.length > 1;
     let last = '';
     const rows = [];
     shown.forEach((e) => {
       const dl = actDay(e.at); if (dl !== last) { rows.push(h('div', { class: 'actd' }, dl)); last = dl; }
-      const b = many && boardObj(boardOfCard(e.card));
-      rows.push(h('div', { class: 'actr' }, whoAv(e.who), h('div', null,
-        h('p', null, h('b', null, whoName(e.who)), ' ' + actText(e, e.card) + ' em ', h('button', { type: 'button', class: 'lk', onclick: () => { closeMg(); goCard(e.card); } }, e.card.title)),
-        h('small', { title: whenFull(e.at) }, whenTxt(e.at) + (b ? ' · ' + b.name : '')))));
+      rows.push(actRow(e, many, true, seen && actFresh(e, seen, meId)));
     });
     fill(s, mgHead('Movimentações'),
       many && h('div', { class: 'chips' },
@@ -4714,7 +4875,7 @@ async function init() {
   prefsLoad();
   applyPrefs();
   calLoad();
-  exLoad();
+  exLoad(); actBase();
   finRun();
   wireUI();
   wireChat();
