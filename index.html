@@ -945,6 +945,7 @@ button.cal-day:hover{background:var(--hover)}
   </div>
 </header>
 <div id="notice" class="notice" role="status" hidden></div>
+<div id="fNote" class="notice fnote" role="status" hidden></div>
 <div id="bwrap" class="bwrap">
   <aside id="boards" class="bside" aria-label="Quadros"></aside>
   <main id="board" class="board" aria-label="Quadro de tarefas"></main>
@@ -1251,14 +1252,17 @@ function welcomeCards(cols) {
 
 /* Busca sem diferenciar maiúsculas e acentos ("acao" acha "ação"). */
 const fold = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-function visible(c) {
-  const q = fold(state.q.trim());
-  if (q && !fold((c.title || '') + ' ' + (c.desc || '') + ' ' + (c.checklist || []).map((i) => i.t).join(' ')).includes(q)) return false;
+function passFilters(c) {
   if (!fHit(state.fPrio, [c.priority])) return false;
   if (!fHit(state.fLabel, labelKeys(c.labels))) return false;
   const as = assigneeKeys(c.assignees);
   if (!fHit(state.fWho, as.length ? as : ['none'])) return false;
   return true;
+}
+function visible(c) {
+  const q = fold(state.q.trim());
+  if (q && !fold((c.title || '') + ' ' + (c.desc || '') + ' ' + (c.checklist || []).map((i) => i.t).join(' ')).includes(q)) return false;
+  return passFilters(c);
 }
 /* Cada grupo de filtro aceita varias opcoes: o cartao passa se tiver QUALQUER uma delas. Grupos diferentes se somam (E). */
 const fHit = (sel, vals) => !sel.length || vals.some((v) => sel.includes(v));
@@ -1448,6 +1452,17 @@ function syncFilters() {
   bd.textContent = n;
   bd.hidden = !n;
   $('#fClear').hidden = !n;
+}
+/* Se os filtros estao escondendo cartoes, avisa e deixa limpar com um toque (os filtros ficam salvos no aparelho). */
+function renderFNote() {
+  const n = $('#fNote');
+  if (!n) return;
+  const on = state.view === 'quadro' && FILTERS.some((f) => state[f.key].length) && state.loaded.cols && state.loaded.cards;
+  let hid = 0;
+  if (on) { const ids = new Set(bCols().map((c) => c.id)); hid = state.cards.filter((c) => ids.has(c.col) && !c.arch && !passFilters(c)).length; }
+  if (!on || !hid) { n.hidden = true; return; }
+  n.replaceChildren(document.createTextNode(hid + (hid === 1 ? ' cartão escondido' : ' cartões escondidos') + ' pelos filtros. '), h('button', { type: 'button', class: 'link', onclick: () => { FKEYS.forEach((k) => { state[k] = []; }); fltSave(); syncFilters(); render(); } }, 'Mostrar tudo'));
+  n.hidden = false;
 }
 function togglePop(open) {
   const pop = $('#fPop');
@@ -1972,6 +1987,7 @@ function render() {
   renderChrome();
   renderBoards();
   calRenderFloat();
+  renderFNote();
   if (state.view === 'inicio') { renderHome(); return; }
   if (state.view === 'empresa') { renderCompany(); return; }
   if (state.view === 'financas') { renderFinance(); return; }
@@ -2718,6 +2734,7 @@ function homeCal() {
         return h('button', { type: 'button', class: 'chip' + (isDone(c) ? ' done' : ''), style: '--lc:' + (lab ? lab.c : 'var(--aqua)'), title: c.title, onclick: (e) => { e.stopPropagation(); openCard(c.id); } }, c.title); }),
       list.length > 3 && h('span', { class: 'more' }, '+' + (list.length - 3) + ' mais')));
   }
+  if (ex.hday === undefined && window.matchMedia && matchMedia('(max-width:600px)').matches && by[t]) ex.hday = t;
   const dl = ex.hday ? (by[ex.hday] || []).slice().sort(byOrder) : null;
   const go = (n) => { const d = new Date(y, m + n, 1); ex.ym = [d.getFullYear(), d.getMonth()]; ex.hday = ''; renderHome(); };
   return [h('div', { class: 'calnav' },
@@ -4285,7 +4302,6 @@ function activityEvents(boardId) {
   const ev = [];
   state.cards.filter((c) => !boardId || boardOfCard(c) === boardId).forEach((c) => {
     const log = c.log || [];
-    if (!log.some((e) => e.k === 'new') && c.created) ev.push({ at: +c.created, k: 'new', card: c });
     log.forEach((e) => ev.push({ ...e, card: c }));
     (c.com || []).forEach((k) => ev.push({ at: k.at, k: 'cm', who: k.who, a: k.t, card: c }));
   });
