@@ -279,6 +279,25 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .mt.p::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .mt.p-alta{color:var(--bad)} .mt.p-media{color:var(--warn)} .mt.p-baixa{color:var(--ok)}
 .mt.late{color:var(--bad);font-weight:600}
+.mt.wait{color:var(--warn);font-weight:600}
+.mt .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+button.mt{max-width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+button.mt.wait{color:var(--warn)}button.mt.ok{color:var(--ok)}
+button.mt:hover span,button.mt:hover{text-decoration:underline}
+.att .attopen:hover b{text-decoration:underline}
+.cmt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;align-items:start}
+.cmt .cbody{min-width:0;display:grid;gap:3px}
+.cmt .chd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:12px;color:var(--muted)}.cmt .chd b{color:var(--ink,inherit);font-size:13px}
+.cmt .ctx{margin:0;padding:8px 10px;border-radius:10px;background:var(--lane);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.cmt .cact{display:flex;gap:10px;font-size:12px}.cmt .cact button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px}.cmt .cact button.danger.armed{color:var(--bad);font-weight:600}
+.cmbox{display:grid;gap:6px}.cmbox textarea{min-height:64px}
+.actd{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+.actr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start;padding:7px 0}
+.actr p{margin:0;font-size:14px;overflow-wrap:anywhere}.actr small{color:var(--muted)}
+.actr .lk{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.depst{flex:none;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--warn-soft);color:var(--warn)}
+.depst.ok{background:var(--ok-soft);color:var(--ok)}
+.deph{font-size:12px;color:var(--muted);margin:6px 0 2px}
 .avs{margin-left:auto;display:flex}
 .avs .av+.av{margin-left:-6px}
 .av{
@@ -482,6 +501,9 @@ button.cal-day:hover{background:var(--hover)}
 .tp[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--aqua)}
 .tp:disabled,.lp:disabled,.seg button:disabled{cursor:default}
 .mf{display:flex;align-items:center;gap:10px}
+.mact{display:flex;flex-wrap:wrap;gap:8px}
+@media (hover:none){.cmbox small{display:none}}
+.mcreated{margin:2px 0 0;font-size:11.5px;color:var(--faint)}
 .sp{flex:1}
 
 /* Configurações */
@@ -542,9 +564,15 @@ button.cal-day:hover{background:var(--hover)}
 }
 @media (max-width:760px){
   .top{padding-top:12px;gap:10px}
-  .brand{flex:1 1 0}
+  .brand{flex:1 1 100%}
+  .tabs{flex:1 1 100%}
+  .tab{flex:1 1 0;width:auto;height:36px}
+  .tools{flex-wrap:wrap;gap:8px}
+  .tools-board{display:contents}.tools-board[hidden]{display:none}
+  .swrap{flex:1 1 100%;order:-1}
+  .tools .btn,.tools .icon-btn{width:44px;height:44px;padding:0;justify-content:center}
+  .tools{justify-content:space-between}
   .title{font-size:calc(19px * var(--fs,1))}
-  .tab{width:38px;padding:0;justify-content:center}
   .tab .lbl{display:none}
   .prog .long{display:none}
   .track{flex-basis:72px}
@@ -593,11 +621,33 @@ button.cal-day:hover{background:var(--hover)}
 .bigcal .wd{text-align:center;font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--muted)}
 .dc{min-height:54px;display:grid;align-content:start;gap:2px;padding:4px;border-radius:10px;background:var(--lane);overflow:hidden}
 .dc.today{box-shadow:inset 0 0 0 2px var(--aqua)}.dc.off{opacity:.45}
+.dc.has{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.dc.has:hover{box-shadow:inset 0 0 0 1.5px var(--aqua)}}
+.ddots{display:none;gap:3px;justify-content:center;min-height:5px}.ddots i{width:5px;height:5px;border-radius:50%;background:var(--aqua)}.ddots i.d{background:var(--faint)}.ddots i.l{background:var(--bad)}
+.dc.sel{background:var(--aqua-soft,var(--lane));box-shadow:inset 0 0 0 2px var(--aqua)}
+.dc .n{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.dayp{margin-top:12px;display:grid;gap:6px}
+.dayp .dh{display:flex;align-items:center;gap:8px}.dayp .dh b{flex:1}.dayp .dh b::first-letter{text-transform:uppercase}
+.dayp .rowitem.done .grow{text-decoration:line-through;color:var(--muted)}
 .dc .n{font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--muted)}
 .dc .more{font-size:11px;color:var(--muted)}
 .chip{display:block;width:100%;padding:2px 6px;border:0;border-left:3px solid var(--lc,var(--aqua));border-radius:6px;background:var(--card);text-align:left;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.done{text-decoration:line-through;color:var(--faint)}
-@media (max-width:600px){.dc{min-height:50px;padding:3px}.chip{font-size:10px;padding:1px 3px}}
+@media (max-width:600px){
+  .rowitem{flex-wrap:wrap;row-gap:4px}
+  .rowitem .grow{flex:1 1 calc(100% - 30px);white-space:normal;overflow:visible}
+  .rowitem .mt,.rowitem .avs{flex:0 1 auto;color:var(--muted);font-size:12px}
+  .rowitem .grow + .mt,.rowitem .grow + .avs{margin-left:17px}
+  .dc{min-height:46px;padding:5px 2px;gap:4px;align-content:center;justify-items:center}
+  .dc .chip,.dc .more{display:none}.dc .ddots{display:flex}
+  .dc .n{font-size:calc(14px * var(--fs,1));text-align:center;min-width:28px;min-height:20px}
+  .bigcal{gap:3px}
+  .dayp .dh{flex-wrap:wrap}
+  .dayp .rowitem{flex-wrap:wrap;row-gap:4px}
+  .dayp .rowitem .grow{flex:1 1 calc(100% - 40px);white-space:normal;overflow:visible}
+  .dayp .rowitem .mt{flex:0 1 auto;color:var(--muted);font-size:12px}
+  .dayp .rowitem .grow + .mt{margin-left:17px}
+}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tile{padding:10px;border-radius:12px;background:var(--lane);display:grid}
 .tile b{font:700 calc(22px * var(--fs,1)) var(--display)}.tile.late b{color:var(--bad)}
@@ -851,6 +901,8 @@ button.cal-day:hover{background:var(--hover)}
   <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8s1 1.5 2.5 1.8 2.5.7 2.5 1.8-1.1 1.8-2.5 1.8c-1.1 0-2.1-.4-2.5-1.2M12 6.5V8m0 8v1.5"/></symbol>
   <symbol id="s-gear" viewBox="0 0 1024 1024"><g fill="#E4F1EA"><circle cx="512" cy="512" r="295"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(0 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(45 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(90 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(135 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(180 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(225 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(270 512 512)"/><rect x="445" y="121" width="134" height="226" rx="30" transform="rotate(315 512 512)"/></g><g transform="translate(347 307.4) scale(3.3)" fill="none" stroke-width="22"><path d="M76.9 37.35A27 27 0 1 0 50 62" stroke="#17624E"/><path d="M50 62A27 27 0 1 1 23.1 91.35" stroke="#3FA37F"/></g><g transform="translate(347 307.4) scale(3.3)"><circle cx="76.9" cy="37.35" r="11" fill="#17624E"/><circle cx="23.1" cy="91.35" r="11" fill="#3FA37F"/></g></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.7-3.7 3.5-5.6 7-5.6s6.3 1.9 7 5.6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a4.6 4.6 0 0 1-6.5-6.5l8-8a3.1 3.1 0 0 1 4.4 4.4l-8 8a1.5 1.5 0 0 1-2.2-2.2L14 8.5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5v4a2.5 2.5 0 0 1-2.5 2.5H9l-3 2.5V13a2.5 2.5 0 0 1-2-2.5zM18 9h.5A2.5 2.5 0 0 1 21 11.5v4a2.5 2.5 0 0 1-2 2.45V20l-2.8-2H12a2.5 2.5 0 0 1-2-1"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></symbol>
@@ -886,6 +938,7 @@ button.cal-day:hover{background:var(--hover)}
       <button type="button" id="alertBtn" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-label="Avisos de prazo" title="Avisos de prazo"><svg class="ico"><use href="#i-bell"/></svg><b id="alertCount" class="badge" hidden>0</b></button>
       <div id="alertPop" class="pop" hidden></div>
     </div>
+    <button type="button" id="actBtn" class="icon-btn" aria-label="Movimentações" title="Movimentações da equipe"><svg class="ico"><use href="#i-clock"/></svg></button>
     <button type="button" id="calBtn" class="btn" aria-pressed="false" aria-label="Calendário"><svg class="ico"><use href="#i-cal"/></svg><span class="lbl">Calendário</span></button>
     <button type="button" id="setBtn" class="icon-btn" aria-label="Configurações" title="Configurações"><svg class="ico"><use href="#i-sliders"/></svg></button>
     <button type="button" id="logout" class="icon-btn" hidden aria-label="Sair" title="Sair"><svg class="ico"><use href="#i-logout"/></svg></button>
@@ -925,7 +978,10 @@ button.cal-day:hover{background:var(--hover)}
     <div class="prop"><span class="plabel">Etiquetas</span><div id="mLabels" class="labpick"></div><button type="button" id="mLabEdit" class="link" style="justify-self:start">Criar ou editar etiquetas</button></div>
     <div class="prop"><span class="plabel">Checklist</span><div id="mCheck" class="list"></div></div>
     <div class="prop"><span class="plabel">Anexos</span><div id="mAtt" class="list"></div></div>
-    <div class="prop" style="display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px"><button type="button" id="mArch" class="btn sm quiet">Arquivar cartão</button><button type="button" id="mCopy" class="btn sm quiet">Copiar cartão</button><button type="button" id="mTpl" class="btn sm quiet">Salvar como modelo</button></div>
+    <div class="prop"><span class="plabel">Dependências</span><div id="mDep" class="list"></div></div>
+    <div class="prop" id="mComP"><span class="plabel">Comentários</span><div id="mCom" class="list"></div></div>
+    <p id="mCreated" class="mcreated" hidden></p>
+    <div class="prop mact"><button type="button" id="mArch" class="btn sm quiet">Arquivar cartão</button><button type="button" id="mCopy" class="btn sm quiet">Copiar cartão</button><button type="button" id="mTpl" class="btn sm quiet">Salvar como modelo</button></div>
     </div>
     <div class="mf">
       <button type="button" id="mDel" class="btn quiet danger">Excluir</button>
@@ -1027,6 +1083,9 @@ function cardNorm(x) {
   if (c.due && !/^\d{4}-\d{2}-\d{2}$/.test(c.due)) c.due = '';
   ['labels', 'assignees', 'att'].forEach((k) => { if (c[k] != null && !Array.isArray(c[k])) c[k] = []; });
   if (c.checklist != null) c.checklist = arrOf(c.checklist).filter((i) => i && typeof i === 'object');
+  if (c.deps != null) c.deps = arrOf(c.deps).filter((d) => typeof d === 'string' && d);
+  if (c.com != null) c.com = arrOf(c.com).filter((k) => k && typeof k === 'object' && Number.isFinite(+k.at)).map((k, i) => ({ ...k, id: k.id ? String(k.id) : 'c' + i + '-' + (+k.at), who: typeof k.who === 'string' ? k.who : '', at: +k.at, t: k.t == null ? '' : String(k.t) }));
+  if (c.log != null) c.log = arrOf(c.log).filter((e) => e && typeof e === 'object' && typeof e.k === 'string' && Number.isFinite(+e.at)).map((e) => { const o = { ...e, at: +e.at }; if (o.who != null && typeof o.who !== 'string') delete o.who; ['a', 'b'].forEach((f) => { if (o[f] != null) o[f] = String(o[f]); }); return o; });
   if (!Number.isFinite(+c.order)) c.order = 0; else if (typeof c.order !== 'number') c.order = +c.order;
   return c;
 }
@@ -1131,9 +1190,25 @@ function enqueue(key, fn) {
 }
 const pathOf = (kind, id) => (kind === 'cards' ? 'cards/' : 'columns/') + id;
 
+function logDiff(o, n) {
+  const ev = [], at = Date.now(), who = whoAmI();
+  const add = (k, a, b) => { const e = { at, k }; if (who) e.who = who; if (a != null) e.a = a; if (b != null) e.b = b; ev.push(e); };
+  if (!o) { add('new', colName(n.col)); return ev; }
+  if (o.col !== n.col) { const bo = boardOfCard(o), bn = boardOfCard(n), x = bo !== bn; add('mv', colName(o.col) + (x ? ' (' + ((boardObj(bo) || {}).name || '') + ')' : ''), colName(n.col) + (x ? ' (' + ((boardObj(bn) || {}).name || '') + ')' : '')); }
+  if (isDone(o) !== isDone(n)) add(isDone(n) ? 'dn' : 'rp');
+  if (!o.arch !== !n.arch) add(n.arch ? 'ar' : 'rs');
+  if (o.title !== n.title) add('ti', o.title, n.title);
+  if ((o.due || '') !== (n.due || '')) add('due', o.due || '', n.due || '');
+  if ((o.priority || '') !== (n.priority || '')) add('pr', null, n.priority || '');
+  const ao = assigneeKeys(o.assignees), an = assigneeKeys(n.assignees);
+  an.filter((x) => !ao.includes(x)).forEach((x) => add('as', x));
+  ao.filter((x) => !an.includes(x)).forEach((x) => add('un', x));
+  return ev;
+}
 function put(kind, obj) {
   const list = state[kind];
   const i = list.findIndex((x) => x.id === obj.id);
+  if (kind === 'cards') { const old = i < 0 ? null : list[i], ev = logDiff(old, obj); if (ev.length || (old && old.log && !obj.log)) obj = { ...obj, log: [...((old && old.log) || obj.log || []), ...ev].slice(-40) }; }
   if (i < 0) list.push(obj); else list[i] = obj;
   if (state.mode === 'db') {
     const { id, ...body } = obj;
@@ -1198,6 +1273,13 @@ function cardEl(c, col) {
   if (c.due) meta.push(h('span', { class: 'mt' + (late ? ' late' : ''), title: late ? 'Atrasado' : 'Prazo' }, ico('cal'), dueText(c.due)));
   if (c.checklist && c.checklist.length) { const dn = c.checklist.filter((i) => i.d).length; meta.push(h('span', { class: 'mt' + (dn === c.checklist.length ? ' ok' : ''), title: 'Checklist' }, ico('check'), dn + '/' + c.checklist.length)); }
   if (c.att && c.att.length) meta.push(h('span', { class: 'mt', title: 'Anexos' }, ico('clip'), c.att.length));
+  { const dp = depsOf(c), pendL = dp.filter((x) => !isDone(x)), pend = pendL.length, libL = state.cards.filter((x) => (x.deps || []).includes(c.id) && !x.arch), lib = libL.length;
+    const jump = (list) => (e) => { e.stopPropagation(); if (dragMoved) return; if (list.length === 1) depGo(list[0].id); else openCard(c.id); };
+    const chip = (cls, label, title, list) => h('button', { type: 'button', class: 'mt ' + cls, title: title + (list.length === 1 ? ' (clique para abrir)' : ''), onpointerdown: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation(), onclick: jump(list) }, ico('link'), h('span', { class: 'lt' }, label));
+    if (pend) meta.push(chip('wait', 'Aguardando ' + (pend === 1 ? pendL[0].title : pend), 'Espera: ' + pendL.map((x) => x.title).join(', '), pendL));
+    else if (dp.length) meta.push(chip('ok', 'Liberado', 'Dependências concluídas', dp));
+    if (lib && !done) meta.push(chip('', 'Libera ' + (lib === 1 ? libL[0].title : lib), 'Esperam por este: ' + libL.map((x) => x.title).join(', '), libL)); }
+  if (c.com && c.com.length) meta.push(h('span', { class: 'mt', title: 'Comentários' }, ico('chat'), c.com.length));
   if (c.recur) meta.push(h('span', { class: 'mt', title: 'Repete: ' + recurName(c.recur).toLowerCase() }, '↻'));
   if (c.desc) meta.push(h('span', { class: 'mt', title: 'Tem descrição' }, ico('text')));
   const el = h('div', {
@@ -1213,7 +1295,7 @@ function cardEl(c, col) {
       h('button', { type: 'button', class: 'cdone' + (done ? ' on' : ''), role: 'checkbox', 'aria-checked': done ? 'true' : 'false', disabled: !state.canWrite,
         title: done ? 'Reabrir tarefa' : 'Marcar como concluída', 'aria-label': (done ? 'Reabrir: ' : 'Concluir: ') + c.title,
         onpointerdown: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation(),
-        onclick: (e) => { e.stopPropagation(); const nc = { ...c, done: !done, updated: Date.now() }; put('cards', nc); spawnRecur(nc); render(); } }, done && ico('check')),
+        onclick: (e) => { e.stopPropagation(); const nc = { ...c, done: !done, updated: Date.now() }; if (!done) { const pw = depsOf(c).filter((x) => !isDone(x)); if (pw.length) toast('Atenção: ainda espera por “' + pw[0].title + '”' + (pw.length > 1 ? ' e mais ' + (pw.length - 1) : '') + '.'); } put('cards', nc); spawnRecur(nc); render(); } }, done && ico('check')),
       h('span', { class: 'tt' }, c.title),
       who.length > 0 && h('span', { class: 'avs' }, who.slice(0, 4).map((id) => avatar(teamOf(id))))),
     labs.length > 0 && h('div', { class: 'labels' }, labs.map((l) => h('span', { class: 'lab', style: '--lc:' + l.c }, l.n))),
@@ -1883,6 +1965,7 @@ function render() {
   if (state.drag || cdrag) { state.pending = true; return; }
   if (state.renaming && document.querySelector('input.col-name, #boards .bi .field')) return;
   renderAlertBadge();
+  if (state.openId && !$('#scrim').hidden && !state.mComEdit) renderCom(true);
   ensureBoards();
   if (state.fb !== ex.board) { state.fb = ex.board; fltLoad(ex.board); buildFilters(); syncFilters(); }
   fltPrune();
@@ -2232,6 +2315,7 @@ function openCard(id) {
   $('#mCopy').hidden = ro || isNew;
   $('#mArch').textContent = !isNew && c.arch ? 'Restaurar do arquivo' : 'Arquivar cartão';
   $('#mTpl').hidden = ro;
+  $('#mComP').hidden = isNew;
   $('#mDone').checked = !isNew && isDone(c);
   $('#mDone').disabled = ro;
   ['#mTitle', '#mDesc', '#mCol', '#mDue'].forEach((s) => { $(s).disabled = ro; });
@@ -2247,9 +2331,17 @@ function openCard(id) {
   state.mCheck = isNew ? [] : (c.checklist || []).map((x) => ({ ...x }));
   renderCheck();
   state.mAtt = isNew ? [] : (c.att || []).map((x) => ({ ...x }));
+  state.mDep = isNew ? [] : (c.deps || []).filter((d) => state.cards.some((x) => x.id === d));
+  state.mDepAdd = false;
+  { const d = !isNew && c.created ? new Date(c.created) : null, p = $('#mCreated');
+    p.hidden = !(d && !isNaN(d));
+    if (!p.hidden) p.textContent = 'Criado em ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' às ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
   state.mCardId = isNew ? uid() : c.id;
   state.mAttBusy = 0;
   renderAtt();
+  renderDep();
+  state.mComEdit = '';
+  renderCom();
   $('#scrim').hidden = false;
   document.body.classList.add('modal-open');
   fitTitle();
@@ -2264,7 +2356,7 @@ function hideCard() {
 }
 
 function cardFields() {
-  return { desc: $('#mDesc').value.trim(), priority: state.mPrio, due: $('#mDue').value, labels: state.mLabels, assignees: state.sel, checklist: state.mCheck.filter((i) => i.t), done: $('#mDone').checked, recur: $('#mRecur').value, att: state.mAtt };
+  return { desc: $('#mDesc').value.trim(), priority: state.mPrio, due: $('#mDue').value, labels: state.mLabels, assignees: state.sel, checklist: state.mCheck.filter((i) => i.t), done: $('#mDone').checked, recur: $('#mRecur').value, att: state.mAtt, deps: state.mDep };
 }
 /* Grava o que está na janela. auto = a janela foi fechada sem apertar Salvar. Devolve null se não há nada a gravar. */
 function commitCard(auto) {
@@ -2273,7 +2365,7 @@ function commitCard(auto) {
   let col = $('#mCol').value;
   if (state.isNew) {
     if (!title) {
-      const has = f.desc || f.att.length || f.checklist.length || f.labels.length || f.assignees.length || f.priority || f.due || f.done;
+      const has = f.desc || f.att.length || f.deps.length || f.checklist.length || f.labels.length || f.assignees.length || f.priority || f.due || f.done;
       if (!auto || !has) return null;
       title = 'Novo cartão';
     }
@@ -2288,7 +2380,7 @@ function commitCard(auto) {
   if (!title) title = c.title;
   if (!state.cols.some((x) => x.id === col)) col = c.col;
   const same = title === c.title && col === c.col && f.desc === (c.desc || '') && f.priority === (c.priority || '') && f.due === (c.due || '') && f.done === isDone(c)
-    && f.recur === (c.recur || '') && JSON.stringify(f.att) === JSON.stringify(c.att || []) && JSON.stringify(f.labels) === JSON.stringify(labelKeys(c.labels, boardOfCard(c))) && JSON.stringify(f.assignees) === JSON.stringify(assigneeKeys(c.assignees)) && JSON.stringify(f.checklist) === JSON.stringify(c.checklist || []);
+    && f.recur === (c.recur || '') && JSON.stringify(f.att) === JSON.stringify(c.att || []) && JSON.stringify(f.deps) === JSON.stringify((c.deps || []).filter((d) => state.cards.some((x) => x.id === d))) && JSON.stringify(f.labels) === JSON.stringify(labelKeys(c.labels, boardOfCard(c))) && JSON.stringify(f.assignees) === JSON.stringify(assigneeKeys(c.assignees)) && JSON.stringify(f.checklist) === JSON.stringify(c.checklist || []);
   if (same) return { same: true };
   let order = c.order;
   if (col !== c.col) order = Math.max(0, ...state.cards.filter((x) => x.col === col).map((x) => x.order || 0)) + 1000;
@@ -2335,8 +2427,8 @@ function deleteCard() {
 
 /* ================= Novos recursos ================= */
 const EX_KEY = 'quadro-equipe:extra';
-const HOME_DEF = [{ k: 'calendario', on: true }, { k: 'urgentes', on: true }, { k: 'objetivos', on: true }, { k: 'resumo', on: true }, { k: 'semana', on: false }, { k: 'valores', on: false }, { k: 'financas', on: false }];
-const WN = { calendario: 'Calendário', urgentes: 'Tarefas urgentes', objetivos: 'Objetivos', resumo: 'Resumo do quadro', semana: 'Próximos 7 dias', valores: 'Missão e valores', financas: 'Finanças do mês' };
+const HOME_DEF = [{ k: 'calendario', on: true }, { k: 'urgentes', on: true }, { k: 'objetivos', on: true }, { k: 'resumo', on: true }, { k: 'atividade', on: true }, { k: 'semana', on: false }, { k: 'valores', on: false }, { k: 'financas', on: false }];
+const WN = { calendario: 'Calendário', urgentes: 'Tarefas urgentes', objetivos: 'Objetivos', resumo: 'Resumo do quadro', atividade: 'Movimentações', semana: 'Próximos 7 dias', valores: 'Missão e valores', financas: 'Finanças do mês' };
 const SW = ['#D2412F', '#E07B2E', '#B57400', '#1E8A55', '#12806F', '#2175C3', '#4C6FD1', '#7C4DC4', '#C93F82', '#5E6B73'];
 const FIN_CATS_DEF = [{ k: 'vendas', n: 'Vendas', c: '#1E8A55' }, { k: 'servicos', n: 'Serviços', c: '#12806F' }, { k: 'assinaturas', n: 'Assinaturas', c: '#3FA37F' }, { k: 'salarios', n: 'Salários', c: '#2175C3' }, { k: 'prolabore', n: 'Pró-labore', c: '#4C6FD1' }, { k: 'aluguel', n: 'Aluguel', c: '#7C4DC4' }, { k: 'impostos', n: 'Impostos', c: '#D2412F' }, { k: 'contador', n: 'Contador', c: '#C93F82' }, { k: 'marketing', n: 'Marketing', c: '#E07B2E' }, { k: 'ferramentas', n: 'Ferramentas', c: '#B57400' }, { k: 'hospedagem', n: 'Hospedagem e servidores', c: '#12806F' }, { k: 'tarifas', n: 'Taxas e tarifas', c: '#8A5A44' }, { k: 'equipamentos', n: 'Equipamentos', c: '#5E6B73' }, { k: 'treinamento', n: 'Treinamento', c: '#2175C3' }, { k: 'viagens', n: 'Viagens', c: '#C98A1E' }, { k: 'reembolsos', n: 'Reembolsos', c: '#7C4DC4' }, { k: 'outros', n: 'Outros', c: '#5E6B73' }];
 const ex = { fin: { items: [], cats: FIN_CATS_DEF.map((c) => ({ ...c })), rules: [], reserve: { goal: 0, moves: [] }, accounts: [{ id: 'principal', n: 'Conta principal', init: 0 }], transfers: [], sectors: [{ k: 'juridico', n: 'Jurídico' }, { k: 'marketing', n: 'Marketing' }, { k: 'tecnologia', n: 'Tecnologia' }, { k: 'financeiro', n: 'Financeiro' }, { k: 'comercial', n: 'Comercial' }, { k: 'geral', n: 'Geral' }], budget: {}, goal: 0, tax: { on: false, label: 'Simples Nacional', mode: 'percent', rate: 0, fixed: 0, day: 20 } }, alert: { days: 1, browser: false, last: '' }, me: '', tpl: { cards: [], lists: [] }, fm: null, ff: 'all', fsub: 'resumo', fq: '', fcat: '', fsec: '', facc: '', rmode: 'mes', rpaid: false, fh: 6, boards: [{ id: 'principal', name: 'Principal' }], board: 'principal', company: { mission: '', vision: '', values: [], goals: [], notes: [] }, home: HOME_DEF.map((w) => ({ ...w })), ym: null, edit: false };
@@ -2605,6 +2697,10 @@ function cardRow(c) {
 }
 const goalBar = (g) => h('div', { class: 'list' }, h('div', { class: 'wh' }, h('b', { style: 'flex:1' }, g.t || 'Sem título'), h('span', { class: 'plabel' }, (g.p || 0) + '%')), h('span', { class: 'bar' }, h('i', { style: 'width:' + (g.p || 0) + '%' })));
 
+function pickDay(ds) {
+  ex.hday = ex.hday === ds ? '' : ds; renderHome();
+  if (ex.hday) { const p = document.querySelector('.dayp'); if (p) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
 function homeCal() {
   if (!ex.ym) { const d = new Date(); ex.ym = [d.getFullYear(), d.getMonth()]; }
   const [y, m] = ex.ym, wk = (state.prefs && +state.prefs.week) || 0;
@@ -2614,18 +2710,33 @@ function homeCal() {
   const t = todayStr(), cells = [];
   for (let i = 0; i < rows * 7; i++) {
     const d = new Date(y, m, 1 - off + i), ds = dstr(d.getFullYear(), d.getMonth(), d.getDate()), list = (by[ds] || []).sort(byOrder);
-    cells.push(h('div', { class: 'dc' + (ds === t ? ' today' : '') + (d.getMonth() !== m ? ' off' : '') }, h('span', { class: 'n' }, d.getDate()),
+    const sel = ex.hday === ds;
+    cells.push(h('div', { class: 'dc has' + (ds === t ? ' today' : '') + (sel ? ' sel' : '') + (d.getMonth() !== m ? ' off' : ''), onclick: () => pickDay(ds) },
+      h('button', { type: 'button', class: 'n', 'aria-pressed': sel ? 'true' : 'false', 'aria-label': d.getDate() + ' de ' + MESES[d.getMonth()] + (list.length ? ', ' + list.length + (list.length === 1 ? ' tarefa' : ' tarefas') : ', sem tarefas'), onclick: (e) => { e.stopPropagation(); pickDay(ds); } }, d.getDate()),
+      list.length > 0 && h('span', { class: 'ddots', 'aria-hidden': 'true' }, list.slice(0, 3).map((c) => h('i', { class: isDone(c) ? 'd' : (c.due < t ? 'l' : '') }))),
       list.slice(0, 3).map((c) => { const k = labelKeys(c.labels, boardOfCard(c))[0], lab = k && labelsFor(boardOfCard(c)).find((l) => l.k === k);
-        return h('button', { type: 'button', class: 'chip' + (isDone(c) ? ' done' : ''), style: '--lc:' + (lab ? lab.c : 'var(--aqua)'), title: c.title, onclick: () => openCard(c.id) }, c.title); }),
+        return h('button', { type: 'button', class: 'chip' + (isDone(c) ? ' done' : ''), style: '--lc:' + (lab ? lab.c : 'var(--aqua)'), title: c.title, onclick: (e) => { e.stopPropagation(); openCard(c.id); } }, c.title); }),
       list.length > 3 && h('span', { class: 'more' }, '+' + (list.length - 3) + ' mais')));
   }
-  const go = (n) => { const d = new Date(y, m + n, 1); ex.ym = [d.getFullYear(), d.getMonth()]; renderHome(); };
+  const dl = ex.hday ? (by[ex.hday] || []).slice().sort(byOrder) : null;
+  const go = (n) => { const d = new Date(y, m + n, 1); ex.ym = [d.getFullYear(), d.getMonth()]; ex.hday = ''; renderHome(); };
   return [h('div', { class: 'calnav' },
     h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Mês anterior', onclick: () => go(-1) }, ico('chev-l')),
     h('b', null, MESES[m] + ' ' + y),
-    h('button', { type: 'button', class: 'btn sm quiet', onclick: () => { ex.ym = null; renderHome(); } }, 'Hoje'),
+    h('button', { type: 'button', class: 'btn sm quiet', onclick: () => { ex.ym = null; ex.hday = ''; renderHome(); } }, 'Hoje'),
     h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Próximo mês', onclick: () => go(1) }, ico('chev-r'))),
-  h('div', { class: 'bigcal' }, [0, 1, 2, 3, 4, 5, 6].map((i) => h('span', { class: 'wd' }, WD[(i + wk) % 7])), cells)];
+  h('div', { class: 'bigcal' }, [0, 1, 2, 3, 4, 5, 6].map((i) => h('span', { class: 'wd' }, WD[(i + wk) % 7])), cells),
+  dl && (() => { const [yy, mm, dd] = ex.hday.split('-').map(Number);
+    return h('div', { class: 'dayp' },
+      h('div', { class: 'dh' }, h('b', null, new Date(yy, mm - 1, dd).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })), h('span', { class: 'mt' }, dl.length + (dl.length === 1 ? ' tarefa' : ' tarefas')),
+        h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Fechar detalhes do dia', onclick: () => { ex.hday = ''; renderHome(); } }, ico('x'))),
+      dl.length ? dl.map((c) => { const col = state.cols.find((x) => x.id === c.col), b = boardObj(boardOfCard(c)), who = assigneeKeys(c.assignees);
+        return h('button', { type: 'button', class: 'rowitem' + (isDone(c) ? ' done' : ''), onclick: () => openCard(c.id) },
+          h('i', { class: 'dot', style: '--dc:' + (col ? colColor(col) : 'var(--faint)') }), h('span', { class: 'grow' }, c.title),
+          c.priority === 'alta' && h('span', { class: 'mt p p-alta' }, 'Alta'),
+          h('span', { class: 'mt' }, [ex.boards.length > 1 && b ? b.name : '', col ? col.title : ''].filter(Boolean).join(' · ')),
+          who.length > 0 && h('span', { class: 'avs' }, who.slice(0, 3).map((id) => avatar(teamOf(id))))); })
+        : h('p', { class: 'empty' }, 'Nada marcado para este dia.')); })()];
 }
 const goalsEmpty = () => h('p', { class: 'empty' }, 'Nenhum objetivo ainda. ', h('button', { type: 'button', class: 'link', onclick: () => setView('empresa') }, 'Adicionar na aba Empresa'));
 const WBODY = {
@@ -2634,6 +2745,12 @@ const WBODY = {
   objetivos: () => ex.company.goals.length ? h('div', { class: 'list' }, ex.company.goals.map(goalBar)) : goalsEmpty(),
   resumo: () => { const all = liveCards().length, open = openCardsList(), late = open.filter((c) => c.due && c.due < todayStr()).length, pct = all ? Math.round((all - open.length) / all * 100) : 0;
     return [h('div', { class: 'tiles' }, h('span', { class: 'tile' }, h('b', null, open.length), 'abertas'), h('span', { class: 'tile' + (late ? ' late' : '') }, h('b', null, late), 'atrasadas'), h('span', { class: 'tile' }, h('b', null, all - open.length), 'concluídas'), h('span', { class: 'tile' }, h('b', null, pct + '%'), 'do quadro')), h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' }))]; },
+  atividade: () => { const ev = activityEvents('').slice(0, 7), many = ex.boards.length > 1;
+    return ev.length ? [h('div', { class: 'list' }, ev.map((e) => h('div', { class: 'actr' }, whoAv(e.who), h('div', null,
+        h('p', null, h('b', null, whoName(e.who)), ' ' + actText(e, e.card) + ' em ', h('button', { type: 'button', class: 'lk', onclick: () => goCard(e.card) }, e.card.title)),
+        h('small', null, whenTxt(e.at) + (many ? ' · ' + ((boardObj(boardOfCard(e.card)) || {}).name || '') : '')))))),
+      h('button', { type: 'button', class: 'link', style: 'justify-self:start', onclick: () => openMg(activityMg) }, 'Ver tudo')]
+      : [h('p', { class: 'empty' }, 'Nada ainda. Criar, mover ou comentar cartões aparece aqui.')]; },
   financas: () => { finRun(); const t = finTotals(finMonthItems(new Date().getFullYear(), new Date().getMonth())), rb = reserveBal();
     return [h('div', { class: 'tiles' }, h('span', { class: 'tile pos' }, h('b', null, brl(t.in)), 'receitas'), h('span', { class: 'tile neg' }, h('b', null, brl(t.out)), 'despesas')),
       h('span', { class: 'tile ' + (t.in - t.out < 0 ? 'neg' : 'pos') }, h('b', null, brl(t.in - t.out)), 'saldo do mês'),
@@ -2646,7 +2763,7 @@ const WBODY = {
   valores: () => { const c = ex.company; return (c.mission || c.vision || c.values.length) ? [c.mission && h('p', { style: 'margin:0' }, h('b', null, 'Missão: '), c.mission), c.vision && h('p', { style: 'margin:0' }, h('b', null, 'Visão: '), c.vision), c.values.length > 0 && h('div', { class: 'vals' }, c.values.map((v) => h('span', null, v.t)))] : h('p', { class: 'empty' }, 'Preencha a aba Empresa para ver aqui.'); },
 };
 /* Distribui os blocos em duas colunas, sempre pondo o próximo na coluna mais curta. */
-const EST = { calendario: 440, urgentes: 300, objetivos: 230, resumo: 210, semana: 270, valores: 220, financas: 230 };
+const EST = { calendario: 440, urgentes: 300, objetivos: 230, resumo: 210, atividade: 300, semana: 270, valores: 220, financas: 230 };
 function homeLayout(on, card) {
   const A = [], B = [];
   let ha = 0, hb = 0;
@@ -3523,6 +3640,15 @@ function colMove(e) {
 function colUpdate() {
   if (!cdrag) return;
   cdrag.ghost.style.transform = 'translate(' + (last.x - cdrag.dx) + 'px,' + (last.y - cdrag.dy) + 'px) rotate(1.5deg)';
+  const hit = document.elementFromPoint(last.x, last.y), bi = hit && hit.closest ? hit.closest('.bi[data-board]') : null;
+  document.querySelectorAll('.bi.drop').forEach((x) => { if (x !== bi || x.dataset.board === ex.board) x.classList.remove('drop'); });
+  if (bi && bi.dataset.board !== ex.board) {
+    bi.classList.add('drop'); cdrag.toBoard = bi.dataset.board;
+    if (cdrag.line) cdrag.line.style.display = 'none';
+    return;
+  }
+  cdrag.toBoard = null;
+  if (cdrag.line) cdrag.line.style.display = '';
   const board = $('#board'), br = board.getBoundingClientRect();
   const cols = [...board.querySelectorAll('.col:not(.calcol):not(.dragging-col)')];
   const idx = cols.findIndex((c) => { const r = c.getBoundingClientRect(); return last.x < r.left + r.width / 2; });
@@ -3538,6 +3664,7 @@ function colClean() {
   cancelAnimationFrame(colRaf);
   if (cpress) clearTimeout(cpress.timer);
   if (cdrag) { cdrag.ghost.remove(); if (cdrag.line) cdrag.line.remove(); cdrag.sec.classList.remove('dragging-col'); }
+  document.querySelectorAll('.bi.drop').forEach((x) => x.classList.remove('drop'));
   document.body.classList.remove('is-dragging');
   cdrag = null; cpress = null;
   colUnlisten();
@@ -3545,10 +3672,15 @@ function colClean() {
 }
 function colUp() {
   if (!cdrag) { colClean(); return; }
-  const id = cdrag.id, index = cdrag.index;
+  const id = cdrag.id, index = cdrag.index, toBoard = cdrag.toBoard;
   colClean();
   const me = state.cols.find((c) => c.id === id);
-  if (me) {
+  if (me && toBoard && ex.boards.some((b) => b.id === toBoard)) {
+    const n = state.cards.filter((x) => x.col === id).length;
+    put('cols', { ...me, board: toBoard, order: Math.max(0, ...colsOf(toBoard).map((c) => c.order || 0)) + 1000 });
+    const b = boardObj(toBoard);
+    toast('Lista “' + me.title + '” movida para ' + (b ? b.name : 'outro quadro') + (n ? ' com ' + n + (n === 1 ? ' cartão' : ' cartões') : ''));
+  } else if (me) {
     const list = bCols().sort(byOrder).filter((c) => c.id !== id);
     list.splice(index, 0, me);
     list.forEach((c, i) => { if (c.order !== (i + 1) * 1000) put('cols', { ...c, order: (i + 1) * 1000 }); });
@@ -3863,9 +3995,9 @@ function labelsMg(s) {
 }
 
 /* ----- Meus cartões ----- */
-function pickMeMg(s) {
-  fill(s, mgHead('Quem é você?'), h('p', { class: 'empty' }, 'Escolha seu nome para ver só os cartões que são seus.'),
-    TEAM.map((m) => h('button', { type: 'button', class: 'rowitem', onclick: () => { ex.me = m.id; exSave(); state.fWho = [m.id]; fltSave(); closeMg(); } }, avatar(m), h('span', { class: 'grow' }, m.full))));
+function pickMeMg(s, cb) {
+  fill(s, mgHead('Quem é você?'), h('p', { class: 'empty' }, cb ? 'Escolha seu nome para assinar o comentário. O app lembra nas próximas vezes.' : 'Escolha seu nome para ver só os cartões que são seus.'),
+    TEAM.map((m) => h('button', { type: 'button', class: 'rowitem', onclick: () => { ex.me = m.id; exSave(); if (!cb) { state.fWho = [m.id]; fltSave(); } closeMg(); if (cb) cb(); } }, avatar(m), h('span', { class: 'grow' }, m.full))));
 }
 function toggleMine() {
   const me = whoAmI();
@@ -3959,6 +4091,7 @@ function qUpdate() {
 }
 function wireQuadro() {
   $('#meBtn').addEventListener('click', toggleMine);
+  $('#actBtn').addEventListener('click', () => openMg(activityMg));
   $('#mArch').addEventListener('click', () => {
     const c = state.openId && state.cards.find((x) => x.id === state.openId);
     if (!c || !state.canWrite) return;
@@ -3974,7 +4107,7 @@ function wireQuadro() {
     if (!c || !state.canWrite) return;
     autoSaveCard();
     const o = state.cards.find((x) => x.id === c.id) || c, sib = state.cards.filter((x) => x.col === o.col && !x.arch && (x.order || 0) > (o.order || 0)).sort(byOrder)[0], now = Date.now();
-    const { arch: _a, spawned: _s, ...rest } = o;
+    const { arch: _a, spawned: _s, deps: _d, log: _l, com: _c, ...rest } = o;
     put('cards', { ...rest, id: uid(), title: (o.title + ' (cópia)').slice(0, 140), order: sib ? ((o.order || 0) + (sib.order || 0)) / 2 : (o.order || 0) + 1000, done: false, checklist: (o.checklist || []).map((i) => ({ ...i, id: uid(), d: false })), created: now, updated: now });
     hideCard(); render(); toast('Cartão copiado');
   });
@@ -4078,6 +4211,154 @@ async function attOpen(a) {
   const l = h('a', { href, target: '_blank', rel: 'noopener noreferrer', download: a.where === 'local' ? a.name : null });
   document.body.append(l); l.click(); l.remove();
 }
+/* ----- Comentários ----- */
+const whenTxt = (ms) => {
+  const d = new Date(ms); if (isNaN(d)) return '';
+  const diff = Date.now() - ms, m = Math.floor(diff / 60000), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if (m < 1) return 'agora'; if (m < 60) return 'há ' + m + ' min'; if (m < 60 * 6) return 'há ' + Math.floor(m / 60) + ' h';
+  const t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return 'hoje às ' + hm;
+  if (d.toDateString() === y.toDateString()) return 'ontem às ' + hm;
+  return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + (d.getFullYear() !== t.getFullYear() ? '/' + d.getFullYear() : '') + ' às ' + hm;
+};
+const whenFull = (ms) => { const d = new Date(ms); return isNaN(d) ? '' : pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const whoName = (id) => { const m = id && teamOf(id); return m ? m.name : 'Alguém'; };
+const whoAv = (id) => { const m = id && teamOf(id); return m ? avatar(m) : h('span', { class: 'av', style: '--ac:var(--faint)', title: 'Alguém' }, '?'); };
+function renderCom(keepBox) {
+  const box = $('#mCom'), c = state.cards.find((x) => x.id === state.openId);
+  if (!c) { fill(box); return; }
+  const ro = !state.canWrite, me = whoAmI();
+  const com = (c.com || []).slice().sort((a, b) => b.at - a.at);
+  const saveCom = (list) => { const f = state.cards.find((x) => x.id === state.openId); if (!f) return; put('cards', { ...f, com: list, updated: Date.now() }); render(); };
+  const oldTa = keepBox ? box.querySelector('textarea.cnew') : null, wasFocus = !!oldTa && document.activeElement === oldTa, caret = oldTa ? oldTa.selectionStart : 0;
+  let draft = oldTa ? oldTa.value : (state.mComDraft || '');
+  const ta = h('textarea', { class: 'm-desc cnew', rows: 2, maxlength: 2000, placeholder: 'Escreva um comentário…', 'aria-label': 'Novo comentário' });
+  ta.value = draft;
+  const btn = h('button', { type: 'button', class: 'btn sm primary', disabled: !draft.trim(), onclick: () => add() }, 'Comentar');
+  const add = () => { const t = ta.value.trim(); if (!t) return; if (!whoAmI()) { openMg((sh) => pickMeMg(sh, () => { renderCom(); const n = $('#mCom textarea.cnew'); if (n) { n.value = t; state.mComDraft = t; } add2(t); })); return; } add2(t); };
+  const add2 = (t) => { state.mComDraft = ''; const f = state.cards.find((x) => x.id === state.openId); saveCom([...(f.com || []), { id: uid(), who: whoAmI() || '', at: Date.now(), t }]); renderCom(); };
+  ta.addEventListener('input', () => { state.mComDraft = ta.value; btn.disabled = !ta.value.trim(); });
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add(); } });
+  const item = (k) => {
+    const mine = !ro && (!k.who || k.who === me);
+    if (state.mComEdit === k.id) {
+      const et = h('textarea', { class: 'm-desc', rows: 3, maxlength: 2000, 'aria-label': 'Editar comentário' }); et.value = k.t;
+      const ok = () => { const t = et.value.trim(); if (!t) return; const f = state.cards.find((x) => x.id === state.openId); state.mComEdit = ''; saveCom((f.com || []).map((x) => x.id === k.id ? { ...x, t, ed: Date.now() } : x)); renderCom(); };
+      setTimeout(() => et.focus(), 0);
+      return h('div', { class: 'cmt' }, whoAv(k.who), h('div', { class: 'cbody' }, et, h('div', { class: 'cact' }, h('button', { type: 'button', onclick: ok }, 'Salvar'), h('button', { type: 'button', onclick: () => { state.mComEdit = ''; renderCom(); } }, 'Cancelar'))));
+    }
+    let armed = false;
+    const rm = h('button', { type: 'button', class: 'danger', onclick: () => { if (!armed) { armed = true; rm.classList.add('armed'); rm.textContent = 'Confirmar exclusão'; setTimeout(() => { armed = false; rm.classList.remove('armed'); rm.textContent = 'Excluir'; }, 4000); return; } const f = state.cards.find((x) => x.id === state.openId); saveCom((f.com || []).filter((x) => x.id !== k.id)); renderCom(); } }, 'Excluir');
+    return h('div', { class: 'cmt' }, whoAv(k.who), h('div', { class: 'cbody' },
+      h('div', { class: 'chd' }, h('b', null, whoName(k.who)), h('span', { title: whenFull(k.at) }, whenTxt(k.at) + (k.ed ? ' · editado' : ''))),
+      h('p', { class: 'ctx' }, k.t),
+      mine && h('div', { class: 'cact' }, h('button', { type: 'button', onclick: () => { state.mComEdit = k.id; renderCom(); } }, 'Editar'), rm)));
+  };
+  fill(box,
+    !ro && h('div', { class: 'cmbox' },
+      ta, h('div', { class: 'cact', style: 'justify-content:space-between;align-items:center' }, btn, h('small', { style: 'color:var(--faint)' }, 'Ctrl+Enter envia'))),
+    com.map(item),
+    !com.length && ro && h('p', { class: 'empty' }, 'Sem comentários.'));
+  if (wasFocus) { ta.focus(); try { ta.setSelectionRange(caret, caret); } catch (e) { /* ok */ } }
+}
+
+/* ----- Atividade do quadro ----- */
+function actText(e, c) {
+  const col = (x) => '“' + x + '”', dd = (x) => x ? x.split('-').reverse().slice(0, 2).join('/') : 'sem prazo';
+  switch (e.k) {
+    case 'new': return 'criou o cartão' + (e.a ? ' em ' + col(e.a) : '');
+    case 'mv': return 'moveu de ' + col(e.a) + ' para ' + col(e.b);
+    case 'dn': return 'concluiu o cartão';
+    case 'rp': return 'reabriu o cartão';
+    case 'ar': return 'arquivou o cartão';
+    case 'rs': return 'restaurou o cartão';
+    case 'ti': return 'renomeou de ' + col(e.a) + ' para ' + col(e.b);
+    case 'due': return 'mudou o prazo de ' + dd(e.a) + ' para ' + dd(e.b);
+    case 'pr': return e.b ? 'mudou a prioridade para ' + (PRIOS[e.b] || e.b).toLowerCase() : 'tirou a prioridade';
+    case 'as': return 'atribuiu a ' + whoName(e.a);
+    case 'un': return 'tirou ' + whoName(e.a) + ' do cartão';
+    case 'cm': return 'comentou: ' + (e.a.length > 90 ? e.a.slice(0, 90) + '…' : e.a);
+    default: return 'alterou o cartão';
+  }
+}
+function activityEvents(boardId) {
+  const ev = [];
+  state.cards.filter((c) => !boardId || boardOfCard(c) === boardId).forEach((c) => {
+    const log = c.log || [];
+    if (!log.some((e) => e.k === 'new') && c.created) ev.push({ at: +c.created, k: 'new', card: c });
+    log.forEach((e) => ev.push({ ...e, card: c }));
+    (c.com || []).forEach((k) => ev.push({ at: k.at, k: 'cm', who: k.who, a: k.t, card: c }));
+  });
+  return ev.sort((a, b) => b.at - a.at);
+}
+const actDay = (ms) => { const d = new Date(ms), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1); return d.toDateString() === t.toDateString() ? 'Hoje' : d.toDateString() === y.toDateString() ? 'Ontem' : pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); };
+function goCard(c) { const b = boardObj(boardOfCard(c)); if (b && b.id !== ex.board) { ex.board = b.id; exSave(); } if (state.view !== 'quadro') setView('quadro'); render(); openCard(c.id); }
+function activityMg(s) {
+  let limit = 60, fb = '';
+  const draw = () => {
+    const ev = activityEvents(fb), shown = ev.slice(0, limit), many = ex.boards.length > 1;
+    let last = '';
+    const rows = [];
+    shown.forEach((e) => {
+      const dl = actDay(e.at); if (dl !== last) { rows.push(h('div', { class: 'actd' }, dl)); last = dl; }
+      const b = many && boardObj(boardOfCard(e.card));
+      rows.push(h('div', { class: 'actr' }, whoAv(e.who), h('div', null,
+        h('p', null, h('b', null, whoName(e.who)), ' ' + actText(e, e.card) + ' em ', h('button', { type: 'button', class: 'lk', onclick: () => { closeMg(); goCard(e.card); } }, e.card.title)),
+        h('small', { title: whenFull(e.at) }, whenTxt(e.at) + (b ? ' · ' + b.name : '')))));
+    });
+    fill(s, mgHead('Movimentações'),
+      many && h('div', { class: 'chips' },
+        h('button', { type: 'button', class: 'fc', 'aria-pressed': fb ? 'false' : 'true', onclick: () => { fb = ''; limit = 60; draw(); } }, 'Todos os quadros'),
+        ex.boards.map((b) => h('button', { type: 'button', class: 'fc', 'aria-pressed': fb === b.id ? 'true' : 'false', onclick: () => { fb = b.id; limit = 60; draw(); } }, b.name))),
+      !whoAmI() && h('div', { class: 'mrow', style: 'justify-content:space-between' }, h('span', null, 'Para aparecer o seu nome nas ações, diga quem você é.'), h('button', { type: 'button', class: 'btn sm', onclick: () => openMg(pickMeMg) }, 'Quem sou eu?')),
+      rows.length ? rows : h('p', { class: 'empty' }, 'Nada por aqui ainda. Criar, mover, concluir ou comentar um cartão aparece nesta lista.'),
+      ev.length > limit && h('button', { type: 'button', class: 'btn sm', style: 'justify-self:start', onclick: () => { limit += 60; draw(); } }, 'Mostrar mais'));
+  };
+  draw();
+}
+
+/* ----- Dependências entre cartões ----- */
+function depsOf(c) { return (c.deps || []).map((id) => state.cards.find((x) => x.id === id)).filter(Boolean); }
+/* a depende (direta ou indiretamente) de b? */
+function dependsOn(aId, bId, seen) {
+  seen = seen || new Set(); if (seen.has(aId)) return false; seen.add(aId);
+  const a = state.cards.find((x) => x.id === aId); if (!a) return false;
+  return (a.deps || []).some((d) => d === bId || dependsOn(d, bId, seen));
+}
+function depWhere(c) { const b = boardObj(boardOfCard(c)); return [b ? b.name : '', colName(c.col)].filter(Boolean).join(' · '); }
+function depGo(id) { const c = state.cards.find((x) => x.id === id); if (!c) return; autoSaveCard(); const b = boardObj(boardOfCard(c)); if (b && b.id !== ex.board) { ex.board = b.id; exSave(); } hideCard(); render(); openCard(id); }
+function renderDep() {
+  const ro = !state.canWrite, box = $('#mDep'), self = state.mCardId;
+  const mine = state.mDep.map((id) => state.cards.find((x) => x.id === id)).filter(Boolean);
+  const blocks = state.cards.filter((x) => x.id !== self && (x.deps || []).includes(self));
+  const row = (c, rm) => h('div', { class: 'att' },
+    h('button', { type: 'button', class: 'attopen', title: 'Abrir cartão', onclick: () => depGo(c.id) }, h('span', { class: 'cinfo' }, h('b', null, c.title), h('small', null, depWhere(c) + (c.arch ? ' · arquivado' : '')))),
+    h('span', { class: 'depst' + (isDone(c) ? ' ok' : '') }, isDone(c) ? 'Concluído' : 'Pendente'),
+    rm);
+  const picker = h('div', { class: 'list', hidden: !state.mDepAdd });
+  if (state.mDepAdd) {
+    const q = h('input', { type: 'search', class: 'field', placeholder: 'Buscar cartão pelo título', 'aria-label': 'Buscar cartão para vincular', autocomplete: 'off' });
+    const res = h('div', { class: 'list' });
+    const paint = () => {
+      const t = q.value.trim().toLowerCase();
+      const ok = state.cards.filter((c) => c.id !== self && !c.arch && !state.mDep.includes(c.id) && !dependsOn(c.id, self) && (!t || (c.title || '').toLowerCase().includes(t))).slice(0, 8);
+      fill(res, ok.length ? ok.map((c) => h('button', { type: 'button', class: 'rowitem', onclick: () => { state.mDep.push(c.id); state.mDepAdd = false; renderDep(); } }, h('span', { class: 'grow' }, c.title), h('span', { class: 'mt' }, depWhere(c)))) : h('p', { class: 'empty' }, t ? 'Nenhum cartão encontrado.' : 'Não há outros cartões para vincular.'));
+    };
+    q.addEventListener('input', paint);
+    q.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); state.mDepAdd = false; renderDep(); } });
+    picker.append(q, res); paint();
+    setTimeout(() => q.focus(), 0);
+  }
+  fill(box,
+    mine.length > 0 && h('div', { class: 'deph' }, 'Este cartão espera por:'),
+    mine.map((c) => row(c, !ro && h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Remover dependência ' + c.title, onclick: () => { state.mDep = state.mDep.filter((x) => x !== c.id); renderDep(); } }, ico('x')))),
+    blocks.length > 0 && h('div', { class: 'deph' }, 'Estes cartões esperam por este:'),
+    blocks.map((c) => row(c, null)),
+    !mine.length && !blocks.length && !state.mDepAdd && ro && h('p', { class: 'empty' }, 'Sem dependências.'),
+    !ro && !state.mDepAdd && h('button', { type: 'button', class: 'btn sm', style: 'justify-self:start', onclick: () => { state.mDepAdd = true; renderDep(); } }, ico('link'), 'Vincular cartão'),
+    state.mDepAdd && picker);
+}
+
 function renderAtt() {
   const ro = !state.canWrite, box = $('#mAtt'), list = state.mAtt;
   const input = h('input', { type: 'file', multiple: 'multiple', hidden: true, 'aria-label': 'Escolher arquivos', onchange: async (e) => {
@@ -4312,7 +4593,7 @@ function wireUI() {
 
   $('#cardForm').addEventListener('submit', saveCard);
   $('#mTitle').addEventListener('input', fitTitle);
-  $('#mTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#cardForm').requestSubmit(); } });
+  $('#mTitle').addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (e.ctrlKey || e.metaKey) $('#cardForm').requestSubmit(); else $('#mDesc').focus(); });
   $('#mClose').addEventListener('click', closeCard);
   $('#mDel').addEventListener('click', deleteCard);
   $('#scrim').addEventListener('mousedown', (e) => { if (e.target === $('#scrim')) closeCard(); });
