@@ -1085,8 +1085,8 @@ let LABELS = LABELS_DEF.map((l) => ({ ...l }));
 const LEGACY = { meet: 'reuniao' };
 const labelKeys = (arr, id) => { const L = labelsFor(id); return (arr || []).map((k) => LEGACY[k] || k).filter((k) => L.some((l) => l.k === k)); };
 const TEAM = [
-  { id: 'luis', name: 'Luís', full: 'Luís Canabarro', short: 'Lu', color: '#12806F', role: 'CEO' },
-  { id: 'lais', name: 'Laís', full: 'Laís Bellman', short: 'La', color: '#4C6FD1', role: 'CEO' },
+  { id: 'luis', name: 'Luís', full: 'Luís Canabarro', short: 'Lu', color: '#12806F', role: 'ADM' },
+  { id: 'lais', name: 'Laís', full: 'Laís Bellman', short: 'La', color: '#4C6FD1', role: 'ADM' },
 ];
 const teamOf = (id) => TEAM.find((m) => m.id === id);
 const assigneeKeys = (arr) => (arr || []).filter((id) => teamOf(id));
@@ -4833,7 +4833,7 @@ const chatMode = (k) => CHAT_MODES.find((m) => m[0] === k) || CHAT_MODES[0];
 const chatPid = (v) => (teamOf(v) ? v : '');
 const chatClean = (x) => ({ id: chatStr(x.id, 60), name: chatStr(x.name, 40) || 'Alguém', mode: CHAT_MODES.some((m) => m[0] === x.mode) ? x.mode : 'online', text: chatStr(x.text, 60), p: chatPid(x.p) });
 const chatMe = () => ({ id: chat.id, name: chat.name, mode: chat.mode, text: chat.text, p: whoAmI() });
-/* Título ao lado do nome (CEO): vem de quem a pessoa é na equipe, não do nome digitado no chat. */
+/* Título ao lado do nome (ADM): vem de quem a pessoa é na equipe, não do nome digitado no chat. */
 const chatTag = (p) => { const t = teamOf(p); return t && t.role ? h('em', { class: 'ctag' }, t.role) : null; };
 const chatWho = (id) => (chat.peers[id] && chat.peers[id].p) || chat.ppl[id] || '';
 function chatLoad() {
