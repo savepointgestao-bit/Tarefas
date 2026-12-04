@@ -113,6 +113,7 @@ body{
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
 }
 button,input,select,textarea{font:inherit;color:inherit}
+html{-webkit-tap-highlight-color:transparent}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -365,7 +366,8 @@ body.modal-open .chattab,body.modal-open .chatpanel{visibility:hidden}
 .cmsgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px;min-height:0}
 .cmsg{max-width:82%;align-self:flex-start;display:grid;gap:2px;padding:7px 10px;border-radius:12px 12px 12px 4px;background:var(--lane);overflow-wrap:anywhere}
 .cmsg.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--aqua);color:var(--aqua-ink)}
-.cmsg small{font-weight:700;color:var(--accent)}.cmsg time{justify-self:end;font-size:calc(11px * var(--fs,1));opacity:.7}
+.cmsg small{font-weight:700;color:var(--accent)}
+.ctag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 calc(10px * var(--fs,1))/1.5 var(--body);font-style:normal;letter-spacing:.06em;vertical-align:1px}.cmsg time{justify-self:end;font-size:calc(11px * var(--fs,1));opacity:.7}
 .cform2{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.cform2 .field{flex:1;min-width:0}
 .cform{display:grid;gap:14px;padding:12px;overflow-y:auto}.cfl{display:grid;gap:6px}
 .cmodes,.cemoji{display:flex;gap:6px;flex-wrap:wrap}.cmodes .fc{display:inline-flex;align-items:center;gap:6px}
@@ -480,6 +482,15 @@ button.cal-day:hover{background:var(--hover)}
 }
 .sh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px -6px -8px 0}
 .sh-head{font-size:calc(13px * var(--fs,1));font-weight:600;color:var(--muted)}
+.sh-acts{display:flex;align-items:center;gap:2px}
+#mLock.on{color:var(--accent)}#mLock:disabled{opacity:1;cursor:default}
+.lockbar{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:calc(13px * var(--fs,1))}
+.lockbar .ico{flex:none;width:16px;height:16px}
+.card.hidcard{position:relative;cursor:not-allowed;overflow:hidden;min-height:68px}
+.hidcard .hidbody{display:flex;flex-direction:column;gap:9px;filter:blur(5px);opacity:.6;pointer-events:none;user-select:none;-webkit-user-select:none}
+.hidcard .hidlock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:700;font-size:calc(12px * var(--fs,1));color:var(--accent);text-align:center}
+.hidcard .hidlock .ico{flex:none;width:16px;height:16px}
+.mt.lockmt{color:var(--accent)}
 .m-title{display:block;width:100%;padding:0;border:0;outline:none;resize:none;overflow:hidden;background:transparent;font:700 calc(22px * var(--fs,1))/1.25 var(--display);letter-spacing:-.015em}
 .m-title::placeholder{color:var(--faint)}
 .m-desc{width:100%;min-height:84px;padding:11px 13px;border:0;border-radius:12px;outline:none;resize:vertical;background:var(--lane);line-height:1.5}
@@ -549,9 +560,12 @@ button.cal-day:hover{background:var(--hover)}
 @keyframes fresh{0%,45%{box-shadow:0 0 0 3px var(--aqua),0 8px 22px color-mix(in srgb,var(--shadow) 20%,transparent)}100%{box-shadow:0 0 0 1px var(--edge),0 1px 2px color-mix(in srgb,var(--shadow) 8%,transparent)}}
 @keyframes flash{0%,40%{box-shadow:inset 0 0 0 3px var(--aqua)}100%{box-shadow:inset 0 0 0 0 transparent}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetup{from{transform:translateY(22px)}}
+@keyframes scrimin{from{background-color:transparent}}
 @keyframes drop{from{opacity:0;transform:translate(-50%,10px)}}
 @media (prefers-reduced-motion:no-preference){
-  .sheet{animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+  .sheet{animation:sheetup .22s cubic-bezier(.2,.8,.2,1)}
+  .scrim:not(.auth){animation:scrimin .18s ease-out}
   .calbox{animation:rise .18s cubic-bezier(.2,.8,.2,1)}
   .toast{animation:drop .2s cubic-bezier(.2,.8,.2,1)}
   .track i{transition:width .5s cubic-bezier(.2,.8,.2,1),background-color .3s}
@@ -585,7 +599,7 @@ button.cal-day:hover{background:var(--hover)}
   .pop{left:var(--gl);right:var(--gr);top:calc(100% + 4px);width:auto}
   .board{scroll-snap-type:x proximity;scroll-padding-inline:var(--gl)}
   .col{scroll-snap-align:start}
-  .scrim:not(.auth){align-items:flex-end;padding:0}
+  .scrim:not(.auth){align-items:flex-end;padding:0;overflow:hidden}
   .scrim:not(.auth) .sheet{width:100%;max-height:94dvh;overflow-y:auto;margin:0;border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
   .org-chart{grid-template-columns:minmax(0,360px);grid-template-areas:"p1" "l1" "a1" "j" "p2" "l2" "a2"}
   .cojoin{width:2px;height:44px;justify-self:center}
@@ -906,6 +920,8 @@ button.cal-day:hover{background:var(--hover)}
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a4.6 4.6 0 0 1-6.5-6.5l8-8a3.1 3.1 0 0 1 4.4 4.4l-8 8a1.5 1.5 0 0 1-2.2-2.2L14 8.5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5v4a2.5 2.5 0 0 1-2.5 2.5H9l-3 2.5V13a2.5 2.5 0 0 1-2-2.5zM18 9h.5A2.5 2.5 0 0 1 21 11.5v4a2.5 2.5 0 0 1-2 2.45V20l-2.8-2H12a2.5 2.5 0 0 1-2-1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></symbol>
 </defs></svg>
 
@@ -964,9 +980,10 @@ button.cal-day:hover{background:var(--hover)}
   <form id="cardForm" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mHead" tabindex="-1" novalidate>
     <div class="sh-top">
       <span id="mHead" class="sh-head">Novo cartão</span>
-      <button type="button" id="mClose" class="icon-btn" aria-label="Fechar"><svg class="ico"><use href="#i-x"/></svg></button>
+      <span class="sh-acts"><button type="button" id="mLock" class="icon-btn" aria-haspopup="dialog" hidden></button><button type="button" id="mClose" class="icon-btn" aria-label="Fechar"><svg class="ico"><use href="#i-x"/></svg></button></span>
     </div>
     <div class="mbody">
+    <p id="mLockNote" class="lockbar" role="status" hidden></p>
     <textarea id="mTitle" class="m-title" rows="1" maxlength="140" aria-label="Título do cartão" placeholder="O que precisa ser feito?" autocomplete="off"></textarea>
     <textarea id="mDesc" class="m-desc" rows="3" maxlength="2000" aria-label="Descrição" placeholder="Detalhes (opcional)"></textarea>
     <label class="donerow"><input type="checkbox" id="mDone"><span>Tarefa concluída</span></label>
@@ -1068,14 +1085,23 @@ let LABELS = LABELS_DEF.map((l) => ({ ...l }));
 const LEGACY = { meet: 'reuniao' };
 const labelKeys = (arr, id) => { const L = labelsFor(id); return (arr || []).map((k) => LEGACY[k] || k).filter((k) => L.some((l) => l.k === k)); };
 const TEAM = [
-  { id: 'luis', name: 'Luís', full: 'Luís Canabarro', short: 'Lu', color: '#12806F' },
-  { id: 'lais', name: 'Laís', full: 'Laís Bellman', short: 'La', color: '#4C6FD1' },
+  { id: 'luis', name: 'Luís', full: 'Luís Canabarro', short: 'Lu', color: '#12806F', role: 'CEO' },
+  { id: 'lais', name: 'Laís', full: 'Laís Bellman', short: 'La', color: '#4C6FD1', role: 'CEO' },
 ];
 const teamOf = (id) => TEAM.find((m) => m.id === id);
 const assigneeKeys = (arr) => (arr || []).filter((id) => teamOf(id));
 const PRIOS = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 /* Dados vindos de fora (nuvem) podem estar fora do formato. Ajusta só o que quebraria a tela. */
 const arrOf = (v) => (Array.isArray(v) ? v : []);
+/* Cartão trancado: lock = { by: quem trancou, v: quem foi liberado só para ver }.
+   hid = o conteúdo não chegou neste aparelho (o servidor só entrega ao dono e aos liberados). */
+const LOCK_TXT = 'Cartão trancado';
+const lockOwner = (c) => !!(c && c.lock && c.lock.by && c.lock.by === whoAmI());
+const lockRole = (c) => (!c || !c.lock ? '' : c.hid ? 'none' : lockOwner(c) ? 'owner' : 'viewer');
+const canEditCard = (c) => state.canWrite && (!c || !c.lock || lockRole(c) === 'owner');
+const lockBy = (c) => { const t = teamOf(c && c.lock && c.lock.by); return t ? t.name : 'outra pessoa'; };
+const cardRo = () => { if (!state.canWrite) return true; const c = state.openId && state.cards.find((x) => x.id === state.openId); return !!(c && !canEditCard(c)); };
+const lockUi = () => state.mode === 'sb' && state.canWrite && !!whoAmI();
 function cardNorm(x) {
   const c = { ...x };
   if (typeof c.title !== 'string') c.title = c.title == null ? '' : String(c.title);
@@ -1089,6 +1115,11 @@ function cardNorm(x) {
   if (c.com != null) c.com = arrOf(c.com).filter((k) => k && typeof k === 'object' && Number.isFinite(+k.at)).map((k, i) => ({ ...k, id: k.id ? String(k.id) : 'c' + i + '-' + (+k.at), who: typeof k.who === 'string' ? k.who : '', at: +k.at, t: k.t == null ? '' : String(k.t) }));
   if (c.log != null) c.log = arrOf(c.log).filter((e) => e && typeof e === 'object' && typeof e.k === 'string' && Number.isFinite(+e.at)).map((e) => { const o = { ...e, at: +e.at }; if (o.who != null && typeof o.who !== 'string') delete o.who; ['a', 'b'].forEach((f) => { if (o[f] != null) o[f] = String(o[f]); }); return o; });
   if (!Number.isFinite(+c.order)) c.order = 0; else if (typeof c.order !== 'number') c.order = +c.order;
+  delete c.hid;
+  if (c.lock != null) {
+    const l = c.lock, ok = (v) => typeof v === 'string' && /^[a-z]{1,20}$/.test(v);
+    if (l && typeof l === 'object' && ok(l.by)) c.lock = { by: l.by, v: arrOf(l.v).filter(ok) }; else delete c.lock;
+  }
   return c;
 }
 function colNorm(x) {
@@ -1230,6 +1261,17 @@ function logDiff(o, n) {
 function put(kind, obj) {
   const list = state[kind];
   const i = list.findIndex((x) => x.id === obj.id);
+  let newLocked = false;
+  if (kind === 'cards') {
+    const o0 = i < 0 ? null : list[i];
+    if (o0 && o0.lock) {
+      if (lockRole(o0) !== 'owner') { toast('Cartão trancado por ' + lockBy(o0) + '. Você só pode ver.'); return; }
+      if (!obj.lock) obj = { ...obj, lock: o0.lock };
+    } else if (!o0 && obj.lock) {
+      if (state.mode === 'sb' && lockOwner(obj)) newLocked = true;
+      else { const { lock: _l, ...r } = obj; obj = r; }
+    } else if (o0 && obj.lock) { const { lock: _l, ...r } = obj; obj = r; }
+  }
   if (kind === 'cards') {
     const old = i < 0 ? null : list[i], ev = logDiff(old, obj);
     if (ev.length || (old && old.log && !obj.log)) {
@@ -1256,23 +1298,30 @@ function put(kind, obj) {
     const p = pathOf(kind, id);
     enqueue(p, () => state.db.doc(p).set(body));
   } else if (state.mode === 'sb') {
-    const { id, ...body } = obj;
-    enqueue(kind + '/' + id, () => sbSave(SB_TABLE[kind], id, body));
+    const { id, lock, hid: _h, ...body } = obj;
+    if (lock) enqueue(kind + '/' + id, () => (newLocked ? sbCreateLocked(id, body, lock.v) : sbSaveLocked(id, body)));
+    else enqueue(kind + '/' + id, () => sbSave(SB_TABLE[kind], id, body));
   } else lsSave();
 }
 function del(kind, id) {
+  let locked = false;
   if (kind === 'cards') {
     const c = state.cards.find((x) => x.id === id);
+    if (c && c.lock) {
+      if (lockRole(c) !== 'owner') { toast('Cartão trancado por ' + lockBy(c) + '. Só quem trancou pode excluir.'); return false; }
+      locked = true;
+    }
     attCleanup(c);
-    if (c) actLog('del', { t: c.title, a: colName(c.col), bd: boardOfCard(c) });
+    if (c) { if (locked) actLog('x', { t: 'excluiu um cartão trancado', bd: boardOfCard(c) }); else actLog('del', { t: c.title, a: colName(c.col), bd: boardOfCard(c) }); }
   }
   state[kind] = state[kind].filter((x) => x.id !== id);
   if (state.mode === 'db') {
     const p = pathOf(kind, id);
     enqueue(p, () => state.db.doc(p).delete());
   } else if (state.mode === 'sb') {
-    enqueue(kind + '/' + id, () => sbRemove(SB_TABLE[kind], id));
+    enqueue(kind + '/' + id, () => (locked ? sbRemoveLocked(id) : sbRemove(SB_TABLE[kind], id)));
   } else lsSave();
+  return true;
 }
 function saveTitle(title) {
   state.title = title;
@@ -1305,13 +1354,21 @@ function passFilters(c) {
 }
 function visible(c) {
   const q = fold(state.q.trim());
+  if (q && c.hid) return false;
   if (q && !fold((c.title || '') + ' ' + (c.desc || '') + ' ' + (c.checklist || []).map((i) => i.t).join(' ')).includes(q)) return false;
   return passFilters(c);
 }
 /* Cada grupo de filtro aceita varias opcoes: o cartao passa se tiver QUALQUER uma delas. Grupos diferentes se somam (E). */
 const fHit = (sel, vals) => !sel.length || vals.some((v) => sel.includes(v));
 
+function hidCardEl(c) {
+  const who = lockBy(c), msg = 'Cartão trancado por ' + who + '. Só quem trancou pode ver.';
+  return h('div', { class: 'card hidcard', tabindex: 0, role: 'button', 'data-id': c.id, 'aria-label': 'Cartão trancado por ' + who, onclick: () => toast(msg), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toast(msg); } } },
+    h('div', { class: 'hidbody', 'aria-hidden': 'true' }, h('div', { class: 'ctitle' }, h('span', { class: 'tt' }, 'Conteúdo reservado deste cartão')), h('div', { class: 'meta' }, h('span', { class: 'mt' }, 'Prazo da tarefa'), h('span', { class: 'mt' }, 'Prioridade'))),
+    h('div', { class: 'hidlock' }, ico('lock'), h('span', null, 'Trancado por ' + who)));
+}
 function cardEl(c, col) {
+  if (c.hid) return hidCardEl(c);
   const done = isDone(c);
   const late = c.due && !done && c.due < todayStr();
   const bl = labelsFor(bid(col)), labs = labelKeys(c.labels, bid(col)).map((k) => bl.find((l) => l.k === k));
@@ -1329,6 +1386,7 @@ function cardEl(c, col) {
     if (lib && !done) meta.push(chip('', 'Libera ' + (lib === 1 ? libL[0].title : lib), 'Esperam por este: ' + libL.map((x) => x.title).join(', '), libL)); }
   if (c.com && c.com.length) meta.push(h('span', { class: 'mt', title: 'Comentários' }, ico('chat'), c.com.length));
   if (c.recur) meta.push(h('span', { class: 'mt', title: 'Repete: ' + recurName(c.recur).toLowerCase() }, '↻'));
+  if (c.lock) meta.push(h('span', { class: 'mt lockmt', title: lockRole(c) === 'owner' ? 'Trancado: só você e quem você liberar veem' : 'Trancado por ' + lockBy(c) + ' (só leitura)' }, ico('lock')));
   if (c.desc) meta.push(h('span', { class: 'mt', title: 'Tem descrição' }, ico('text')));
   const el = h('div', {
     class: 'card' + (done ? ' done' : ''), tabindex: 0, role: 'button', 'data-id': c.id,
@@ -1340,7 +1398,7 @@ function cardEl(c, col) {
     oncontextmenu: (e) => { if (press || state.drag) e.preventDefault(); },
   },
     h('div', { class: 'ctitle' },
-      h('button', { type: 'button', class: 'cdone' + (done ? ' on' : ''), role: 'checkbox', 'aria-checked': done ? 'true' : 'false', disabled: !state.canWrite,
+      h('button', { type: 'button', class: 'cdone' + (done ? ' on' : ''), role: 'checkbox', 'aria-checked': done ? 'true' : 'false', disabled: !canEditCard(c),
         title: done ? 'Reabrir tarefa' : 'Marcar como concluída', 'aria-label': (done ? 'Reabrir: ' : 'Concluir: ') + c.title,
         onpointerdown: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation(),
         onclick: (e) => { e.stopPropagation(); const nc = { ...c, done: !done, updated: Date.now() }; if (!done) { const pw = depsOf(c).filter((x) => !isDone(x)); if (pw.length) toast('Atenção: ainda espera por “' + pw[0].title + '”' + (pw.length > 1 ? ' e mais ' + (pw.length - 1) : '') + '.'); } put('cards', nc); spawnRecur(nc); render(); } }, done && ico('check')),
@@ -1393,6 +1451,8 @@ function colMenu(col, head, nameBtn) {
   let armed = false;
   delBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    const nLk = state.cards.filter((c) => c.col === col.id && c.lock && lockRole(c) !== 'owner').length;
+    if (nLk) { toast(nLk === 1 ? 'Essa coluna tem um cartão trancado por outra pessoa. Peça para destrancar antes de excluir.' : 'Essa coluna tem ' + nLk + ' cartões trancados por outra pessoa. Peça para destrancar antes de excluir.'); return; }
     if (!armed) {
       armed = true;
       delBtn.textContent = nAll ? 'Confirmar: excluir coluna e ' + nAll + (nAll === 1 ? ' cartão' : ' cartões') : 'Confirmar exclusão';
@@ -2227,7 +2287,7 @@ function cancelPress() {
 }
 
 function startPress(e, el, c) {
-  if (!state.canWrite || state.drag || cdrag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  if (!canEditCard(c) || state.drag || cdrag || (e.pointerType === 'mouse' && e.button !== 0)) return;
   press = { id: c.id, el, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', timer: 0 };
   last.x = e.clientX;
   last.y = e.clientY;
@@ -2318,7 +2378,7 @@ function onCancel() {
 /* ---------- Janela do cartão (novo e edição) ---------- */
 function renderPrioPick() {
   $('#mPrio').replaceChildren(...[['', 'Nenhuma'], ['baixa', 'Baixa'], ['media', 'Média'], ['alta', 'Alta']].map(([k, n]) => h('button', {
-    type: 'button', class: 's-' + (k || 'nenhuma'), disabled: !state.canWrite,
+    type: 'button', class: 's-' + (k || 'nenhuma'), disabled: cardRo(),
     'aria-pressed': state.mPrio === k ? 'true' : 'false',
     onclick: () => { state.mPrio = k; renderPrioPick(); },
   }, n)));
@@ -2326,7 +2386,7 @@ function renderPrioPick() {
 
 function renderLabelPick() {
   $('#mLabels').replaceChildren(...labelsFor(labBoard()).map((l) => h('button', {
-    type: 'button', class: 'lp', style: '--lc:' + l.c, disabled: !state.canWrite,
+    type: 'button', class: 'lp', style: '--lc:' + l.c, disabled: cardRo(),
     'aria-pressed': state.mLabels.includes(l.k) ? 'true' : 'false',
     onclick: () => {
       state.mLabels = state.mLabels.includes(l.k) ? state.mLabels.filter((x) => x !== l.k) : [...state.mLabels, l.k];
@@ -2337,7 +2397,7 @@ function renderLabelPick() {
 
 function renderTeamPick() {
   $('#mTeam').replaceChildren(...TEAM.map((m) => h('button', {
-    type: 'button', class: 'tp', disabled: !state.canWrite,
+    type: 'button', class: 'tp', disabled: cardRo(),
     'aria-pressed': state.sel.includes(m.id) ? 'true' : 'false',
     onclick: () => {
       state.sel = state.sel.includes(m.id) ? state.sel.filter((x) => x !== m.id) : [...state.sel, m.id];
@@ -2359,9 +2419,10 @@ function openCard(id) {
   const c = isNew ? null : state.cards.find((x) => x.id === id);
   const cols = state.cols.filter((x) => bid(x) === (c ? boardOfCard(c) : ex.board)).sort(byOrder);
   if ((!isNew && !c) || !cols.length) return;
+  if (c && c.hid) { toast('Cartão trancado por ' + lockBy(c) + '. Só quem trancou pode ver.'); return; }
   closeMenus();
   togglePop(false);
-  const ro = !state.canWrite;
+  const ro = !state.canWrite || (!!c && !canEditCard(c));
   state.openId = isNew ? null : id;
   state.isNew = isNew;
   state.sel = isNew ? [] : assigneeKeys(c.assignees);
@@ -2390,6 +2451,7 @@ function openCard(id) {
   $('#mLabEdit').hidden = ro;
   $('#mDel').textContent = 'Excluir';
   $('#mDel').classList.remove('armed');
+  lockPaint(c, isNew);
   renderPrioPick();
   renderLabelPick();
   renderTeamPick();
@@ -2413,6 +2475,72 @@ function openCard(id) {
   if (isNew && !ro) $('#mTitle').focus(); else $('#cardForm').focus();
 }
 
+/* Botão e aviso do cadeado na janela do cartão. */
+function lockPaint(c, isNew) {
+  const lr = c ? lockRole(c) : '', lk = $('#mLock'), nt = $('#mLockNote');
+  lk.hidden = !(lockUi() && !isNew && c);
+  lk.disabled = lr === 'viewer';
+  lk.classList.toggle('on', !!(c && c.lock));
+  lk.replaceChildren(ico(c && c.lock ? 'lock' : 'unlock'));
+  lk.title = lr === 'viewer' ? 'Trancado por ' + lockBy(c) : lr === 'owner' ? 'Trancado: gerenciar acesso' : 'Trancar cartão';
+  lk.setAttribute('aria-label', lk.title);
+  nt.hidden = !(c && c.lock);
+  if (c && c.lock) {
+    const vs = arrOf(c.lock.v).map((k) => (teamOf(k) || {}).name).filter(Boolean);
+    nt.replaceChildren(ico('lock'), h('span', null, lr === 'owner' ? 'Trancado: só você vê e só você destranca.' + (vs.length ? ' Liberado só para ver: ' + vs.join(', ') + '.' : '') : 'Trancado por ' + lockBy(c) + '. Você pode ver, mas não pode editar.'));
+  }
+}
+/* Fala com o servidor na fila do cartão e recarrega os cartões no fim, com ou sem erro. */
+async function lockRun(id, fn) {
+  let ok = true;
+  try { await runOn('cards/' + id, fn); } catch (e) { ok = false; toast('Não foi possível agora. Tente de novo.'); }
+  await sbLoad('cartoes');
+  return ok;
+}
+function lockMg(id) {
+  return (s) => {
+    const c = state.cards.find((x) => x.id === id);
+    if (!c || c.hid || (c.lock && lockRole(c) !== 'owner')) { closeMg(); return; }
+    const me = whoAmI(), others = TEAM.filter((t) => t.id !== me), locked = !!c.lock, pick = new Set(locked ? arrOf(c.lock.v) : []);
+    const bd = () => { const k = state.cards.find((x) => x.id === id); return k ? boardOfCard(k) : undefined; };
+    const rows = others.map((t) => h('label', { class: 'donerow' },
+      h('input', { type: 'checkbox', checked: pick.has(t.id), 'aria-label': t.name + ' pode ver', onchange: async (e) => {
+        const on = e.target.checked;
+        if (on) pick.add(t.id); else pick.delete(t.id);
+        if (!locked) return;
+        e.target.disabled = true;
+        const ok = await lockRun(id, () => sbRpc('cartao_trancado_liberar', { p_id: id, p_vistos: [...pick] }));
+        e.target.disabled = false;
+        if (!ok) { if (on) pick.delete(t.id); else pick.add(t.id); e.target.checked = pick.has(t.id); }
+        else lockPaint(state.cards.find((x) => x.id === id), false);
+      } }),
+      h('span', null, t.name + ' pode ver (só leitura)')));
+    const lockIt = async (e) => {
+      const b = e.currentTarget; b.disabled = true;
+      autoSaveCard();
+      const b0 = bd(), vs = [...pick];
+      const ok = await lockRun(id, async () => { await sbRpc('cartao_trancar', { p_id: id }); if (vs.length) await sbRpc('cartao_trancado_liberar', { p_id: id, p_vistos: vs }); });
+      if (!ok) { b.disabled = false; return; }
+      actLog('x', { t: 'trancou um cartão', bd: b0 });
+      closeMg(); lockPaint(state.cards.find((x) => x.id === id), false); toast('Cartão trancado');
+    };
+    const unlock = async (e) => {
+      const b = e.currentTarget; b.disabled = true;
+      const b0 = bd();
+      const ok = await lockRun(id, () => sbRpc('cartao_destrancar', { p_id: id }));
+      if (!ok) { b.disabled = false; return; }
+      actLog('x', { t: 'destrancou um cartão', bd: b0 });
+      closeMg(); lockPaint(state.cards.find((x) => x.id === id), false); toast('Cartão destrancado');
+    };
+    fill(s, mgHead(locked ? 'Cartão trancado' : 'Trancar cartão'),
+      h('div', { class: 'frm' },
+        h('p', { class: 'note', style: 'margin:0' }, locked ? 'Só você vê e edita. Quem você liberar abaixo vê o cartão, mas não edita.' : 'Só você vai ver o conteúdo e só você poderá destrancar. Os outros veem o cartão borrado no quadro. Se quiser, libere alguém só para ver.'),
+        others.length > 0 && h('div', { class: 'ff' }, h('span', { class: 'plabel' }, 'Quem pode ver (sem editar)'), rows),
+        h('div', { class: 'fact' },
+          locked ? h('button', { type: 'button', class: 'btn', onclick: unlock }, ico('unlock'), 'Destrancar cartão') : h('span'),
+          !locked && h('button', { type: 'button', class: 'btn primary big', onclick: lockIt }, ico('lock'), 'Trancar cartão'))));
+  };
+}
 function hideCard() {
   $('#scrim').hidden = true;
   document.body.classList.remove('modal-open');
@@ -2470,7 +2598,7 @@ function saveCard(e) {
 }
 /* Fechar a janela (X, Esc ou clique fora) também salva. */
 function autoSaveCard() {
-  if ($('#scrim').hidden || !state.canWrite) return;
+  if ($('#scrim').hidden || cardRo()) return;
   const r = commitCard(true);
   if (r && r.card) toast(r.isNew ? 'Cartão criado' : 'Cartão salvo automaticamente');
 }
@@ -2861,6 +2989,8 @@ function boardMenu(b, i, item) {
   let armed = false;
   const rm = h('button', { type: 'button', class: 'danger', disabled: ex.boards.length < 2, onclick: (e) => {
     e.stopPropagation();
+    const nLk = state.cards.filter((c) => ids.includes(c.col) && c.lock && lockRole(c) !== 'owner').length;
+    if (nLk) { toast(nLk === 1 ? 'Esse quadro tem um cartão trancado por outra pessoa. Peça para destrancar antes de excluir.' : 'Esse quadro tem ' + nLk + ' cartões trancados por outra pessoa. Peça para destrancar antes de excluir.'); return; }
     if (!armed) { armed = true; rm.textContent = n ? 'Confirmar: excluir quadro e ' + n + (n === 1 ? ' cartão' : ' cartões') : 'Confirmar exclusão'; return; }
     delBoard(b.id); closeMenus(); render(); toast('Quadro excluído');
   } }, 'Excluir quadro');
@@ -2896,7 +3026,7 @@ function renderBoards() {
 
 /* ----- checklist do cartão ----- */
 function renderCheck() {
-  const ro = !state.canWrite, n = state.mCheck.length, d = state.mCheck.filter((i) => i.d).length;
+  const ro = cardRo(), n = state.mCheck.length, d = state.mCheck.filter((i) => i.d).length;
   const add = h('input', { type: 'text', class: 'field ck-add', maxlength: 120, placeholder: 'Novo item (Enter para adicionar)', disabled: ro, 'aria-label': 'Novo item da checklist',
     onkeydown: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); const v = add.value.trim(); if (v) { state.mCheck.push({ id: uid(), t: v, d: false }); renderCheck(); $('#mCheck .ck-add').focus(); } } });
   fill($('#mCheck'), 
@@ -4019,6 +4149,12 @@ const sbSave = (table, id, data) => state.sb.from(table).upsert({ id, data }).th
 const sbRemove = (table, id) => state.sb.from(table).delete().eq('id', id).then(sbOk);
 const sbSaveTitle = (title) => state.sb.from('quadro').upsert({ id: 1, data: { title } }).then(sbOk);
 const sbSaveExtra = (k, v) => state.sb.rpc('quadro_extra_set', { k, v }).then(sbOk);
+const sbRpc = (fn, args) => state.sb.rpc(fn, args).then(sbOk);
+const sbSaveLocked = (id, data) => sbRpc('cartao_trancado_salvar', { p_id: id, p_data: data });
+const sbCreateLocked = (id, data, vistos) => sbRpc('cartao_trancado_criar', { p_id: id, p_data: data, p_vistos: vistos || [] });
+const sbRemoveLocked = (id) => sbRpc('cartao_trancado_excluir', { p_id: id });
+/* Roda na fila do cartão, depois de qualquer gravação pendente, e devolve o erro para quem chamou. */
+function runOn(key, fn) { const p = (chains[key] || Promise.resolve()).then(fn); chains[key] = p.catch(() => { /* quem chamou trata */ }); return p; }
 const sbAvailable = () => !!(window.SB_CFG && window.supabase && window.supabase.createClient);
 
 const sbTimers = {};
@@ -4045,9 +4181,23 @@ async function sbLoad(which) {
       }));
     }
     if (!which || which === 'cartoes') {
-      jobs.push(sb.from('cartoes').select('id,data').then(sbOk).then((r) => {
-        state.cards = r.data.map((x) => cardNorm({ id: x.id, ...x.data }));
+      jobs.push(sb.from('cartoes').select('id,data').then(sbOk).then(async (r) => {
+        /* Cartão trancado: o conteúdo vem de outra tabela, que o servidor só abre para o dono e para os liberados. */
+        let priv = new Map();
+        if (r.data.some((x) => x.data && x.data.lock)) {
+          const t = await sb.from('cartoes_trancados').select('id,dono,vistos,data');
+          if (t.error && !/42P01|PGRST205/.test(t.error.code || '')) throw t.error;
+          priv = new Map((t.data || []).map((x) => [x.id, x]));
+        }
+        state.cards = r.data.map((x) => {
+          if (!(x.data && x.data.lock)) return cardNorm({ id: x.id, ...x.data });
+          const p = priv.get(x.id);
+          if (p) return cardNorm({ ...p.data, id: x.id, lock: { by: p.dono, v: p.vistos } });
+          return { ...cardNorm({ ...x.data, id: x.id, title: LOCK_TXT }), hid: true };
+        });
         state.loaded.cards = true;
+        const oc = state.openId && !$('#scrim').hidden && state.cards.find((x) => x.id === state.openId);
+        if (oc && oc.hid) { hideCard(); toast('Esse cartão foi trancado.'); }
       }));
     }
     if (!which || which === 'quadro') {
@@ -4165,7 +4315,7 @@ async function sbBoot() {
 }
 
 /* ================= Quadro: arquivar, etiquetas por quadro, modelos, repetição, busca ================= */
-const liveCards = () => state.cards.filter((c) => !c.arch);
+const liveCards = () => state.cards.filter((c) => !c.arch && !c.hid);
 const boardObj = (id) => ex.boards.find((b) => b.id === id);
 const labelsFor = (id) => { const b = boardObj(id || ex.board); return b && b.own && Array.isArray(b.labels) ? b.labels : LABELS; };
 const labBoard = () => { const c = state.openId && state.cards.find((x) => x.id === state.openId); return c ? boardOfCard(c) : ex.board; };
@@ -4175,6 +4325,7 @@ const dm = (ts) => { const d = new Date(ts); return pad2(d.getDate()) + '/' + pa
 
 /* ----- Arquivar ----- */
 function archiveCards(list, msg) {
+  list = list.filter(canEditCard);
   if (!list.length) { toast('Nenhum cartão concluído para arquivar.'); return 0; }
   const now = Date.now();
   list.forEach((c) => put('cards', { ...c, arch: now, updated: now }));
@@ -4185,7 +4336,7 @@ const doneIn = (colId) => { const ids = new Set(bCols().map((k) => k.id)); retur
 function archivedMg(s) {
   const draw = () => {
     const ids = new Set(bCols().map((c) => c.id));
-    const arch = state.cards.filter((c) => c.arch && ids.has(c.col)).sort((a, b) => (+b.arch || 0) - (+a.arch || 0));
+    const arch = state.cards.filter((c) => c.arch && !c.hid && ids.has(c.col)).sort((a, b) => (+b.arch || 0) - (+a.arch || 0));
     const nDone = doneIn(null).length;
     fill(s, mgHead('Cartões arquivados'),
       h('div', { class: 'mrow', style: 'justify-content:space-between' }, h('span', null, arch.length + (arch.length === 1 ? ' arquivado' : ' arquivados') + ' neste quadro'),
@@ -4251,7 +4402,7 @@ function spawnRecur(c) {
   if (!target) return;
   const now = Date.now();
   put('cards', { ...c, spawned: true, updated: now });
-  put('cards', { id: uid(), col: target.id, order: Math.max(0, ...state.cards.filter((x) => x.col === target.id).map((x) => x.order || 0)) + 1000, title: c.title, desc: c.desc || '', priority: c.priority || '', labels: c.labels || [], assignees: c.assignees || [], checklist: (c.checklist || []).map((i) => ({ ...i, d: false })), due: nd, recur: c.recur, done: false, created: now, updated: now });
+  put('cards', { id: uid(), col: target.id, order: Math.max(0, ...state.cards.filter((x) => x.col === target.id).map((x) => x.order || 0)) + 1000, title: c.title, desc: c.desc || '', priority: c.priority || '', labels: c.labels || [], assignees: c.assignees || [], checklist: (c.checklist || []).map((i) => ({ ...i, d: false })), due: nd, recur: c.recur, done: false, created: now, updated: now, ...(c.lock ? { lock: c.lock } : {}) });
   toast('Repete: próximo cartão criado para ' + nd.split('-').reverse().slice(0, 2).join('/'));
 }
 
@@ -4304,7 +4455,7 @@ function tplMg(defCol) {
 function qUpdate() {
   const pop = $('#qPop'), q = fold(state.q.trim());
   if (q.length < 2) { pop.hidden = true; return; }
-  const hits = state.cards.filter((c) => fold((c.title || '') + ' ' + (c.desc || '') + ' ' + (c.checklist || []).map((i) => i.t).join(' ')).includes(q));
+  const hits = state.cards.filter((c) => !c.hid && fold((c.title || '') + ' ' + (c.desc || '') + ' ' + (c.checklist || []).map((i) => i.t).join(' ')).includes(q));
   const here = new Set(bCols().map((c) => c.id)), other = hits.filter((c) => !here.has(c.col) || c.arch);
   fill(pop, h('span', { class: 'flabel' }, 'Em todos os quadros · ' + hits.length),
     hits.length === 0 && h('p', { class: 'empty' }, 'Nada encontrado.'),
@@ -4329,6 +4480,7 @@ function wireQuadro() {
     hideCard(); render();
   });
   $('#mTpl').addEventListener('click', saveCardTpl);
+  $('#mLock').addEventListener('click', () => { if (state.openId) openMg(lockMg(state.openId)); });
   $('#mCopy').addEventListener('click', () => {
     const c = state.openId && state.cards.find((x) => x.id === state.openId);
     if (!c || !state.canWrite) return;
@@ -4454,7 +4606,7 @@ const whoAv = (id) => { const m = id && teamOf(id); return m ? avatar(m) : h('sp
 function renderCom(keepBox) {
   const box = $('#mCom'), c = state.cards.find((x) => x.id === state.openId);
   if (!c) { fill(box); return; }
-  const ro = !state.canWrite, me = whoAmI();
+  const ro = cardRo(), me = whoAmI();
   const com = (c.com || []).slice().sort((a, b) => b.at - a.at);
   const saveCom = (list) => { const f = state.cards.find((x) => x.id === state.openId); if (!f) return; put('cards', { ...f, com: list, updated: Date.now() }); render(); };
   const oldTa = keepBox ? box.querySelector('textarea.cnew') : null, wasFocus = !!oldTa && document.activeElement === oldTa, caret = oldTa ? oldTa.selectionStart : 0;
@@ -4533,7 +4685,7 @@ function actText(e, c) {
 }
 function activityEvents(boardId) {
   const ev = [];
-  state.cards.filter((c) => !boardId || boardOfCard(c) === boardId).forEach((c) => {
+  state.cards.filter((c) => !c.hid && (!boardId || boardOfCard(c) === boardId)).forEach((c) => {
     const log = c.log || [];
     log.forEach((e) => ev.push({ ...e, card: c }));
     (c.com || []).forEach((k) => ev.push({ at: k.at, k: 'cm', who: k.who, a: k.t, card: c }));
@@ -4601,7 +4753,7 @@ function dependsOn(aId, bId, seen) {
 function depWhere(c) { const b = boardObj(boardOfCard(c)); return [b ? b.name : '', colName(c.col)].filter(Boolean).join(' · '); }
 function depGo(id) { const c = state.cards.find((x) => x.id === id); if (!c) return; autoSaveCard(); const b = boardObj(boardOfCard(c)); if (b && b.id !== ex.board) { ex.board = b.id; exSave(); } hideCard(); render(); openCard(id); }
 function renderDep() {
-  const ro = !state.canWrite, box = $('#mDep'), self = state.mCardId;
+  const ro = cardRo(), box = $('#mDep'), self = state.mCardId;
   const mine = state.mDep.map((id) => state.cards.find((x) => x.id === id)).filter(Boolean);
   const blocks = state.cards.filter((x) => x.id !== self && (x.deps || []).includes(self));
   const row = (c, rm) => h('div', { class: 'att' },
@@ -4614,7 +4766,7 @@ function renderDep() {
     const res = h('div', { class: 'list' });
     const paint = () => {
       const t = q.value.trim().toLowerCase();
-      const ok = state.cards.filter((c) => c.id !== self && !c.arch && !state.mDep.includes(c.id) && !dependsOn(c.id, self) && (!t || (c.title || '').toLowerCase().includes(t))).slice(0, 8);
+      const ok = state.cards.filter((c) => c.id !== self && !c.arch && !c.hid && !state.mDep.includes(c.id) && !dependsOn(c.id, self) && (!t || (c.title || '').toLowerCase().includes(t))).slice(0, 8);
       fill(res, ok.length ? ok.map((c) => h('button', { type: 'button', class: 'rowitem', onclick: () => { state.mDep.push(c.id); state.mDepAdd = false; renderDep(); } }, h('span', { class: 'grow' }, c.title), h('span', { class: 'mt' }, depWhere(c)))) : h('p', { class: 'empty' }, t ? 'Nenhum cartão encontrado.' : 'Não há outros cartões para vincular.'));
     };
     q.addEventListener('input', paint);
@@ -4633,7 +4785,7 @@ function renderDep() {
 }
 
 function renderAtt() {
-  const ro = !state.canWrite, box = $('#mAtt'), list = state.mAtt;
+  const ro = cardRo(), box = $('#mAtt'), list = state.mAtt;
   const input = h('input', { type: 'file', multiple: 'multiple', hidden: true, 'aria-label': 'Escolher arquivos', onchange: async (e) => {
     const files = [...(e.target.files || [])]; e.target.value = '';
     for (const f of files) {
@@ -4675,22 +4827,27 @@ function renderAtt() {
 const CHAT_KEY = 'quadro-equipe:chat';
 const CHAT_MODES = [['online', 'Online', 'var(--ok)'], ['busy', 'Ocupado', 'var(--bad)'], ['away', 'Ausente', '#E0A02E'], ['invisible', 'Invisível', 'var(--faint)']];
 const CHAT_PRESETS = ['Em atendimento', 'No almoço', 'Focado, sem interrupções', 'Em reunião', 'Home office'];
-const chat = { id: '', name: '', mode: 'online', text: '', open: false, view: 'list', thread: 'all', peers: {}, names: {}, log: [], unread: {}, ok: false, tr: null, draft: '', edit: false, on: false };
+const chat = { id: '', name: '', mode: 'online', text: '', open: false, view: 'list', thread: 'all', peers: {}, names: {}, ppl: {}, log: [], unread: {}, ok: false, tr: null, draft: '', edit: false, on: false };
 const chatStr = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 const chatMode = (k) => CHAT_MODES.find((m) => m[0] === k) || CHAT_MODES[0];
-const chatClean = (x) => ({ id: chatStr(x.id, 60), name: chatStr(x.name, 40) || 'Alguém', mode: CHAT_MODES.some((m) => m[0] === x.mode) ? x.mode : 'online', text: chatStr(x.text, 60) });
-const chatMe = () => ({ id: chat.id, name: chat.name, mode: chat.mode, text: chat.text });
+const chatPid = (v) => (teamOf(v) ? v : '');
+const chatClean = (x) => ({ id: chatStr(x.id, 60), name: chatStr(x.name, 40) || 'Alguém', mode: CHAT_MODES.some((m) => m[0] === x.mode) ? x.mode : 'online', text: chatStr(x.text, 60), p: chatPid(x.p) });
+const chatMe = () => ({ id: chat.id, name: chat.name, mode: chat.mode, text: chat.text, p: whoAmI() });
+/* Título ao lado do nome (CEO): vem de quem a pessoa é na equipe, não do nome digitado no chat. */
+const chatTag = (p) => { const t = teamOf(p); return t && t.role ? h('em', { class: 'ctag' }, t.role) : null; };
+const chatWho = (id) => (chat.peers[id] && chat.peers[id].p) || chat.ppl[id] || '';
 function chatLoad() {
   try {
     const s = JSON.parse(localStorage.getItem(CHAT_KEY)) || {};
     chat.name = chatStr(s.name, 40); chat.mode = chatMode(s.mode)[0]; chat.text = chatStr(s.text, 60);
     if (s.names && typeof s.names === 'object') Object.entries(s.names).slice(0, 100).forEach(([k, v]) => { chat.names[chatStr(k, 60)] = chatStr(v, 40); });
-    if (Array.isArray(s.log)) chat.log = s.log.filter((m) => m && m.id && m.t && m.text).slice(-300).map((m) => ({ id: chatStr(m.id, 40), t: chatStr(m.t, 60), fid: chatStr(m.fid, 60), name: chatStr(m.name, 40), text: chatStr(m.text, 500), ts: +m.ts || 0, me: !!m.me }));
+    if (s.ppl && typeof s.ppl === 'object') Object.entries(s.ppl).slice(0, 100).forEach(([k, v]) => { if (chatPid(v)) chat.ppl[chatStr(k, 60)] = v; });
+    if (Array.isArray(s.log)) chat.log = s.log.filter((m) => m && m.id && m.t && m.text).slice(-300).map((m) => ({ id: chatStr(m.id, 40), t: chatStr(m.t, 60), fid: chatStr(m.fid, 60), name: chatStr(m.name, 40), p: chatPid(m.p), text: chatStr(m.text, 500), ts: +m.ts || 0, me: !!m.me }));
     if (s.unread && typeof s.unread === 'object') Object.entries(s.unread).forEach(([k, v]) => { if (+v > 0) chat.unread[chatStr(k, 60)] = Math.min(99, +v); });
   } catch (e) { /* sem armazenamento */ }
 }
 function chatSave() {
-  try { localStorage.setItem(CHAT_KEY, JSON.stringify({ name: chat.name, mode: chat.mode, text: chat.text, names: chat.names, log: chat.log.slice(-300), unread: chat.unread })); } catch (e) { /* sem armazenamento */ }
+  try { localStorage.setItem(CHAT_KEY, JSON.stringify({ name: chat.name, mode: chat.mode, text: chat.text, names: chat.names, ppl: chat.ppl, log: chat.log.slice(-300), unread: chat.unread })); } catch (e) { /* sem armazenamento */ }
 }
 const chatTime = (ts) => { const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
 const chatTotalUnread = () => Object.values(chat.unread).reduce((a, b) => a + b, 0);
@@ -4703,7 +4860,7 @@ function chatConnect() {
     const ch = state.sb.channel('chat-equipe', { config: { presence: { key: chat.id }, broadcast: { self: false } } });
     ch.on('presence', { event: 'sync' }, () => {
       const p = {};
-      Object.values(ch.presenceState()).forEach((arr) => arr.forEach((x) => { if (x && x.id && x.id !== chat.id) { const c = chatClean(x); p[c.id] = c; chat.names[c.id] = c.name; } }));
+      Object.values(ch.presenceState()).forEach((arr) => arr.forEach((x) => { if (x && x.id && x.id !== chat.id) { const c = chatClean(x); p[c.id] = c; chat.names[c.id] = c.name; if (c.p) chat.ppl[c.id] = c.p; } }));
       chat.peers = p; chatRender();
     });
     ch.on('broadcast', { event: 'msg' }, (e) => chatIn(e && e.payload));
@@ -4715,7 +4872,7 @@ function chatConnect() {
     const prune = () => { const now = Date.now(); let ch = false; Object.keys(chat.peers).forEach((id) => { if (now - (seen[id] || 0) > 12000) { delete chat.peers[id]; ch = true; } }); if (ch) chatRender(); };
     bc.onmessage = (e) => {
       const d = e.data || {};
-      if (d.k === 'hi' && d.p && d.p.id && d.p.id !== chat.id) { const c = chatClean(d.p), isNew = !chat.peers[c.id]; chat.peers[c.id] = c; chat.names[c.id] = c.name; seen[c.id] = Date.now(); if (isNew) hi(); chatRender(); }
+      if (d.k === 'hi' && d.p && d.p.id && d.p.id !== chat.id) { const c = chatClean(d.p), isNew = !chat.peers[c.id]; chat.peers[c.id] = c; chat.names[c.id] = c.name; if (c.p) chat.ppl[c.id] = c.p; seen[c.id] = Date.now(); if (isNew) hi(); chatRender(); }
       else if (d.k === 'bye') { delete chat.peers[chatStr(d.id, 60)]; chatRender(); }
       else if (d.k === 'msg') chatIn(d.m);
     };
@@ -4731,8 +4888,10 @@ function chatIn(m) {
   if (to !== 'all' && to !== chat.id) return;
   const fid = chatStr(m.from.id, 60), t = to === 'all' ? 'all' : fid, name = chatStr(m.from.name, 40) || 'Alguém';
   if (chat.log.some((x) => x.id === chatStr(m.id, 40))) return;
+  const who = chatPid(m.from.p);
   chat.names[fid] = name;
-  chat.log.push({ id: chatStr(m.id, 40), t, fid, name, text: chatStr(m.text, 500), ts: Date.now(), me: false });
+  if (who) chat.ppl[fid] = who;
+  chat.log.push({ id: chatStr(m.id, 40), t, fid, name, p: who, text: chatStr(m.text, 500), ts: Date.now(), me: false });
   if (chat.log.length > 300) chat.log.shift();
   if (!(chat.open && chat.view === 'conv' && chat.thread === t && !document.hidden)) chat.unread[t] = Math.min(99, (chat.unread[t] || 0) + 1);
   chatSave(); chatRender();
@@ -4742,7 +4901,7 @@ function chatSend(text) {
   if (!text || !chat.tr) return false;
   const to = chat.thread;
   if (to !== 'all' && !chat.peers[to]) { toast(chatThreadName(to) + ' está offline agora.'); return false; }
-  const m = { id: uid(), from: { id: chat.id, name: chat.name }, to, text, ts: Date.now() };
+  const m = { id: uid(), from: { id: chat.id, name: chat.name, p: whoAmI() }, to, text, ts: Date.now() };
   chat.log.push({ id: m.id, t: to, fid: chat.id, name: chat.name, text, ts: m.ts, me: true });
   if (chat.log.length > 300) chat.log.shift();
   chat.tr.send(m); chatSave(); return true;
@@ -4775,18 +4934,18 @@ function chatList() {
   const row = (k, dot, name, sub, strong) => h('button', { type: 'button', class: 'chrow', onclick: () => open(k) }, dot, h('span', { class: 'cinfo' }, h('b', null, name), h('small', null, sub)), chat.unread[k] > 0 && h('span', { class: 'cbadge' }, chat.unread[k]));
   fill($('#chatBody'),
     h('div', { class: 'chead' }, h('b', null, 'Chat da equipe'), h('small', null, chat.ok ? (peers.length + 1) + ' online' : 'conectando…'), h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Minimizar chat', onclick: () => { chat.open = false; chatRender(); } }, ico('x'))),
-    h('button', { type: 'button', class: 'cme', onclick: () => { chat.edit = true; chatRender(); }, title: 'Editar meu status' }, chatDot(me.mode), h('span', { class: 'cinfo' }, h('b', null, me.name + ' (você)'), h('small', null, chatStatusLine(me))), h('span', { class: 'cedit' }, 'Editar')),
+    h('button', { type: 'button', class: 'cme', onclick: () => { chat.edit = true; chatRender(); }, title: 'Editar meu status' }, chatDot(me.mode), h('span', { class: 'cinfo' }, h('b', null, me.name + ' (você)', chatTag(me.p)), h('small', null, chatStatusLine(me))), h('span', { class: 'cedit' }, 'Editar')),
     h('div', { class: 'clist' },
       row('all', h('i', { class: 'cdot', style: '--dc:var(--accent)' }), 'Equipe (todos)', last('all') || 'Mensagem para todos que estão online'),
       h('span', { class: 'flabel' }, 'Online · ' + peers.length),
       peers.length === 0 && h('p', { class: 'empty' }, 'Ninguém mais online agora.'),
-      rows.map((r) => row(r.id, chatDot(r.p ? r.p.mode : 'invisible', !!r.p), chatThreadName(r.id), r.p ? chatStatusLine(r.p) : 'Offline' + (last(r.id) ? ' · ' + last(r.id) : '')))));
+      rows.map((r) => row(r.id, chatDot(r.p ? r.p.mode : 'invisible', !!r.p), [chatThreadName(r.id), chatTag(chatWho(r.id))], r.p ? chatStatusLine(r.p) : 'Offline' + (last(r.id) ? ' · ' + last(r.id) : '')))));
 }
 function chatConv() {
   const k = chat.thread, peer = chat.peers[k], msgs = h('div', { class: 'cmsgs', 'aria-live': 'polite' });
   const paint = () => {
     const list = chat.log.filter((m) => m.t === k).slice(-120);
-    fill(msgs, list.length ? list.map((m) => h('div', { class: 'cmsg' + (m.me ? ' me' : '') }, !m.me && k === 'all' && h('small', null, m.name), h('span', null, m.text), h('time', null, chatTime(m.ts)))) : h('p', { class: 'empty' }, 'Nenhuma mensagem ainda. Diga oi!'));
+    fill(msgs, list.length ? list.map((m) => h('div', { class: 'cmsg' + (m.me ? ' me' : '') }, !m.me && k === 'all' && h('small', null, m.name, chatTag(m.p || chat.ppl[m.fid])), h('span', null, m.text), h('time', null, chatTime(m.ts)))) : h('p', { class: 'empty' }, 'Nenhuma mensagem ainda. Diga oi!'));
     msgs.scrollTop = msgs.scrollHeight;
   };
   const input = h('input', { class: 'field', maxlength: 500, placeholder: k !== 'all' && !peer ? 'Pessoa offline' : 'Escreva uma mensagem', 'aria-label': 'Mensagem', value: chat.draft, disabled: k !== 'all' && !peer ? 'disabled' : null, oninput: (e) => { chat.draft = e.target.value; } });
@@ -4794,7 +4953,7 @@ function chatConv() {
   fill($('#chatBody'),
     h('div', { class: 'chead' }, h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Voltar', onclick: () => { chat.view = 'list'; chatRender(); } }, ico('chev-l')),
       k === 'all' ? h('i', { class: 'cdot', style: '--dc:var(--accent)' }) : chatDot(peer ? peer.mode : 'invisible', !!peer),
-      h('span', { class: 'cinfo' }, h('b', null, chatThreadName(k)), h('small', null, k === 'all' ? (chatOnline().length + 1) + ' online' : peer ? chatStatusLine(peer) : 'Offline')),
+      h('span', { class: 'cinfo' }, h('b', null, chatThreadName(k), k !== 'all' && chatTag(chatWho(k))), h('small', null, k === 'all' ? (chatOnline().length + 1) + ' online' : peer ? chatStatusLine(peer) : 'Offline')),
       h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Minimizar chat', onclick: () => { chat.open = false; chatRender(); } }, ico('x'))),
     msgs,
     h('form', { class: 'cform2', onsubmit: (e) => { e.preventDefault(); if (chatSend(input.value)) { input.value = ''; chat.draft = ''; chatRender(); } } }, input, h('button', { type: 'submit', class: 'btn primary', disabled: k !== 'all' && !peer ? 'disabled' : null }, 'Enviar')));
@@ -4814,7 +4973,7 @@ function chatRender() {
   const live = pan.querySelector('.cmsgs');
   if (live && chat.view === 'conv' && !chat.edit && pan.dataset.thread === chat.thread) {
     const k = chat.thread, list = chat.log.filter((m) => m.t === k).slice(-120);
-    fill(live, list.length ? list.map((m) => h('div', { class: 'cmsg' + (m.me ? ' me' : '') }, !m.me && k === 'all' && h('small', null, m.name), h('span', null, m.text), h('time', null, chatTime(m.ts)))) : h('p', { class: 'empty' }, 'Nenhuma mensagem ainda. Diga oi!'));
+    fill(live, list.length ? list.map((m) => h('div', { class: 'cmsg' + (m.me ? ' me' : '') }, !m.me && k === 'all' && h('small', null, m.name, chatTag(m.p || chat.ppl[m.fid])), h('span', null, m.text), h('time', null, chatTime(m.ts)))) : h('p', { class: 'empty' }, 'Nenhuma mensagem ainda. Diga oi!'));
     live.scrollTop = live.scrollHeight;
     if (chat.unread[k]) { delete chat.unread[k]; chatSave(); }
     return;
